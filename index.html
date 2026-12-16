@@ -369,7 +369,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!
   else if(t=='nb')D[k]='Não informado';
   save();const y=window.scrollY;render();window.scrollTo(0,y)});
 
-function render(){if(!ROLE){renderLogin();return}{const nv=document.querySelector('nav');if(nv)nv.style.display=''}SIGD=null;v3init();document.body.classList.toggle('hv',!!S.hide);document.body.classList.toggle('sec',ROLE=='sec');
+function render(){document.body.classList.toggle('logged',!!ROLE&&!(window.claude&&window.claude.use));if(!ROLE){renderLogin();return}{const nv=document.querySelector('nav');if(nv)nv.style.display=''}SIGD=null;v3init();document.body.classList.toggle('hv',!!S.hide);document.body.classList.toggle('sec',ROLE=='sec');
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id==tab));
   let h;
   if(prv)h=prvView();else if(inat)h=inatView();else if(rlist)h=replView();else if(rjm)h=rjmView();else if(tab=='inicio')h=inicio();
@@ -679,7 +679,7 @@ const USERS={'ludimila-fragnan':'ludimilafragnan@gmail.com','lf-studio':'lf_stud
 var LC={},LN={},LT={},tmrF=null,busyF=false,againF=false,unsubF=[];
 function userMail(u){const t0=String(u||'').trim().toLowerCase();if(t0.indexOf('@')>0)return t0;let k=String(u||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[\s_]+/g,'-').replace(/[^a-z0-9.-]/g,'');if(k=='ludimilafragnan')k='ludimila-fragnan';if(k=='lfstudio')k='lf-studio';return USERS[k]||(k+'@usuario.invalido')}
 function freshS(){return{p:[],log:[],ev:[],av:[],pay:[],avl:[],evo:[],prof:{},msg:null}}
-function setSync(t,bad,fade){let e=document.getElementById('sync');if(!e){e=document.createElement('div');e.id='sync';e.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);right:8px;z-index:30;font:11px system-ui;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card)';document.body.appendChild(e)}
+function setSync(t,bad,fade){let e=document.getElementById('sync');if(!e){e=document.createElement('div');e.id='sync';e.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);right:62px;z-index:30;font:11px system-ui;padding:2px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card)';document.body.appendChild(e)}
   e.textContent=t;e.style.color=bad?'var(--bad)':'var(--mut)';e.style.display='block';if(fade)setTimeout(()=>{if(e.textContent==t)e.style.display='none'},2000)}
 function fbBoot(){try{if(typeof location!='undefined'&&location.protocol!='https:'&&location.protocol!='http:'){fbErr='Abra o app pelo endereço https://ludimila-f.github.io/Lf-studio-app/ . O login não funciona abrindo o arquivo direto no celular.';authReady=true;render();return}if(!window.firebase){fbErr='Não foi possível carregar o Firebase. Verifique a internet e atualize a página.';authReady=true;render();return}
   firebase.initializeApp(FBCFG);FA=firebase.auth();FD=firebase.firestore();
@@ -723,6 +723,32 @@ function anexoTab(p){S.att=S.att||[];if(attv)return attView(p);
   const L=S.att.filter(a=>a.p==p.id).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id),np=L.filter(a=>a.pdf).length,kb=Math.round(JSON.stringify(S.att).length/1024);
   return `<p class="mut">Os anexos são opcionais. Fotos são reduzidas para ocupar pouco espaço. PDFs: até 5 por paciente, cada um com até 700 KB.</p><label>Tipo</label>${selF('att-t',['Laudo','Exame','Foto postural','Outro'],'Laudo')}<div class="acts"><button class="btn pri" data-a="attpick">+ Adicionar foto ou PDF</button></div><input type="file" id="attf" accept="image/*,application/pdf" style="display:none" data-p="${p.id}">`+(L.length?`<div class="attg">${L.map(a=>a.pdf?`<button class="att" data-a="attopen" data-id="${a.id}"><div style="height:110px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--acc)">PDF</div><span>${esc(a.tipo)}<br>${fmt(a.d)}</span></button>`:`<button class="att" data-a="attopen" data-id="${a.id}"><img src="${a.img}" alt=""><span>${esc(a.tipo)}<br>${fmt(a.d)}</span></button>`).join('')}</div>`:'<div class="empty">Nenhum anexo.</div>')+`<p class="mut">PDFs deste paciente: ${np} de 5. Anexos em uso: ${kb>1024?(kb/1024).toFixed(1)+' MB':kb+' KB'}.</p>`}
 function attView(p){const a=S.att.find(x=>x.id==attv);if(!a){attv=null;return anexoTab(p)}return `<h2>${esc(a.tipo)}</h2><p class="mut">${fmt(a.d)}${a.name?' · '+esc(a.name):''}</p>`+(a.pdf?`<div class="acts"><button class="btn pri" data-a="attpdf" data-id="${a.id}">Abrir PDF</button></div>`:`<img src="${a.img}" alt="" style="max-width:100%;border-radius:12px">`)+`<div class="acts"><button class="btn del" data-a="attdel" data-id="${a.id}">Excluir anexo</button></div>`}
+
+// ===== v8: menu da conta (3 barrinhas no topo) =====
+(function(){
+  const st=document.createElement('style');
+  st.textContent='.mbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:15;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.12)}.mbtn svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}body.logged .mbtn{display:flex}@media print{.mbtn{display:none!important}}';
+  document.head.appendChild(st);
+  const bt=document.createElement('button');
+  bt.className='mbtn';bt.setAttribute('aria-label','Menu da conta');bt.setAttribute('data-mm','open');
+  bt.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  document.body.appendChild(bt);
+  document.addEventListener('click',e=>{
+    const o=e.target.closest('[data-mm]');
+    if(!o)return;
+    const k=o.getAttribute('data-mm');
+    if(k=='open'){
+      if(document.getElementById('acm'))return;
+      let em='';try{em=(FA&&FA.currentUser&&FA.currentUser.email)||''}catch(_){}
+      const nm=ROLE=='fisio'?'Ludimila Fragnan':'LF studio';
+      const d=document.createElement('div');d.className='sheet';d.id='acm';
+      d.innerHTML='<div><h2 style="margin-top:0">Conta</h2><p class="mut" style="margin-top:0"><b>'+nm+'</b><br>'+em.replace(/[<>&]/g,'')+'</p><button class="tile" data-a="logout" data-mm="close">Trocar de conta</button><button class="tile" data-a="logout" data-mm="close">Sair</button><button class="btn" data-mm="close">Fechar</button></div>';
+      document.body.appendChild(d);
+    }else if(k=='close'){
+      setTimeout(()=>{const d=document.getElementById('acm');if(d)d.remove()},0);
+    }
+  });
+})();
 
 if(window.claude&&window.claude.use){ROLE='fisio';render();loadDb()}else fbBoot();
 </script>
