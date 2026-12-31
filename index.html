@@ -95,7 +95,7 @@ select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);bo
 </head>
 <body>
 <main id="app"></main>
-<nav><button data-a="tab" data-id="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Início</button><button data-a="tab" data-id="hoje"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button><button data-a="tab" data-id="pac"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Pacientes</button><button data-a="tab" data-id="fin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v1.5M12 16.5V18"/></svg>Financeiro</button><button data-a="tab" data-id="msg"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Mensagens</button></nav>
+<nav><button data-a="tab" data-id="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Início</button><button data-a="tab" data-id="hoje"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button><button data-a="tab" data-id="pac"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Pacientes</button><button data-a="tab" data-id="fin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v1.5M12 16.5V18"/></svg>Financeiro</button><button data-a="tab" data-id="msg"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Mais</button></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -132,8 +132,9 @@ function fill(x,p){const M=S.msg,R=v=>'R$ '+(+v).toLocaleString('pt-BR',{minimum
 function mk(k,p){const M=S.msg,t=M.tpl.find(x=>x.id==M.act[k])||M.tpl.find(x=>x.t==k);return fill(t.x,p)}
 function keep(){document.querySelectorAll('[data-tid]').forEach(el=>{const t=S.msg.tpl.find(x=>x.id==el.dataset.tid);if(t)t.x=el.value});save()}
 function msgs(){const M=S.msg,N={aula:'Lembrete de aula',cob:'Cobrança',aniv:'Aniversário',fer:'Feriado ou ponto facultativo',reaj:'Reajuste anual',espera:'Lista de espera'};
-  let h=`<h1>Mensagens</h1><p class="sub" style="text-transform:none">Campos automáticos: {nome} {hora} {valor} {vencimento} {frequencia} {pagamento} {pix} {titular} {banco} {studio}</p><div class="card"><label>Formas de pagamento</label><input id="m-forma" value="${esc(M.forma)}"><label>Chave Pix</label><input id="m-pix" value="${esc(M.pix)}"><label>Titular da conta</label><input id="m-titular" value="${esc(M.titular)}"><label>Banco</label><input id="m-banco" value="${esc(M.banco)}"><label>Nome do seu studio</label><input id="m-studio" value="${esc(M.studio)}"><div class="acts"><button class="btn pri" data-a="savepay">Salvar tudo</button></div></div>${acct()}${ROLE=='sec'?'':pfcard()+bkp()}`;
+  let h=`<h1>Mais</h1><h2>Mensagens do WhatsApp</h2><p class="sub" style="text-transform:none">Campos automáticos: {nome} {hora} {valor} {vencimento} {frequencia} {pagamento} {pix} {titular} {banco} {studio}</p>`;
   for(const k in N){const L=M.tpl.filter(t=>t.t==k);h+=`<h2>${N[k]}</h2>`+L.map(t=>`<div class="card"><textarea data-tid="${t.id}">${esc(t.x)}</textarea><div class="acts"><button class="btn ${M.act[k]==t.id?'on':''}" data-a="use" data-id="${t.id}" data-k="${k}">${M.act[k]==t.id?'Em uso':'Usar este'}</button>${L.length>1?`<button class="btn del" data-a="deltpl" data-id="${t.id}">Excluir</button>`:''}</div></div>`).join('')+`<button class="btn" data-a="addtpl" data-id="${k}">Novo modelo</button>`}
+  h+=`<h2>Pagamentos</h2><div class="card"><label>Formas de pagamento</label><input id="m-forma" value="${esc(M.forma)}"><label>Chave Pix</label><input id="m-pix" value="${esc(M.pix)}"><label>Titular da conta</label><input id="m-titular" value="${esc(M.titular)}"><label>Banco</label><input id="m-banco" value="${esc(M.banco)}"><label>Nome do seu studio</label><input id="m-studio" value="${esc(M.studio)}"><div class="acts"><button class="btn pri" data-a="savepay">Salvar tudo</button></div></div>${ROLE=='sec'?'':pfcard()+bkp()}${acct()}`;
   return h}
 function waBtn(p,label,msg){const k={'Enviar parabéns':'aniv','Lembrar aula':'aula','Enviar cobrança':'cob','Cobrar':'cob'}[label];if(k)msg=mk(k,p);const u=wa(p,msg);return u?`<a class="btn" target="_blank" rel="noopener" href="${u}">${label}</a>`:`<span class="mut">Sem telefone</span>`}
 function setSt(id,d,t){S.log=S.log.filter(l=>!(l.p==id&&l.d==d&&l.t!='reposicao'));if(t)S.log.push({p:id,d,t});save()}
@@ -383,7 +384,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!
 function render(){document.body.classList.toggle('logged',!!ROLE&&!(window.claude&&window.claude.use));if(!ROLE){renderLogin();return}{const nv=document.querySelector('nav');if(nv)nv.style.display=''}SIGD=null;v3init();document.body.classList.toggle('hv',!!S.hide);document.body.classList.toggle('sec',ROLE=='sec');
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id==tab));
   let h;
-  if(prv)h=prvView();else if(inat)h=inatView();else if(rlist)h=replView();else if(rjm)h=rjmView();else if(tab=='inicio')h=inicio();
+  if(prv)h=prvView();else if(inat)h=inatView();else if(rlist)h=replView();else if(rjm)h=rjmView();else if(tab=='inicio')h=inicio();else if(tab=='atender')h=atenderView();
   else if(tab=='fin')h=fin();
   else if(tab=='msg')h=msgs();
   else if(tab=='hoje')h=hoje();
@@ -449,7 +450,12 @@ document.addEventListener('click',e=>{
   else if(a=='rjask'){reajPct=document.getElementById('rj-p').value;if(parseFloat(reajPct)>0)reajAsk=true}
   else if(a=='rjno')reajAsk=false;
   else if(a=='saveprices'){savePrices()}
-  else if(a=='rjgo'){const pct=parseFloat(reajPct),L=ACT().filter(p=>+p.fee>0);L.forEach(p=>{p.fh=p.fh||[];p.fh.push({d:TODAY,v:p.fee});p.fee=String(CUR(p)=='PYG'?Math.round(+p.fee*(1+pct/100)/1000)*1000:Math.round(+p.fee*(1+pct/100)*100)/100)});S.rj.push({d:TODAY,pct,n:L.length});reajAsk=false;save()}
+  else if(a=='rjgo'){const pct=parseFloat(reajPct),L=ACT().filter(p=>+p.fee>0),aj=(v,cur)=>cur=='PYG'?Math.round(+v*(1+pct/100)/1000)*1000:Math.round(+v*(1+pct/100)*100)/100;
+    L.forEach(p=>{p.fh=p.fh||[];p.fh.push({d:TODAY,v:p.fee});p.fee=String(aj(p.fee,CUR(p)))});
+    fisioInit();const PL=S.planos.filter(x=>x.status!='Alta'&&x.status!='Encerrado'&&+x.fee>0);
+    PL.forEach(x=>{x.fh=x.fh||[];x.fh.push({d:TODAY,v:x.fee});x.fee=aj(x.fee,x.cur||'BRL')});
+    (S.prices||[]).forEach(pr=>{if(+pr.r>0)pr.r=aj(pr.r,'BRL');if(+pr.g>0)pr.g=aj(pr.g,'PYG')});
+    S.rj.push({d:TODAY,pct,n:L.length,planos:PL.length});reajAsk=false;save()}
   else if(a=='rjmsg'){reajPct=document.getElementById('rj-p').value;if(parseFloat(reajPct)>0)rjm=true}
   else if(a=='rjmback')rjm=false;
   else if(a=='revsave'){const p=P(sel),s=p&&p.docs&&p.docs.imagem;if(!s)return;s.rev={d:document.getElementById('rv-d').value||TODAY,via:document.getElementById('rv-v').value||'WhatsApp',obs:document.getElementById('rv-o').value,r1:false,r2:false};save()}
@@ -619,7 +625,7 @@ function inicio(){const h=inicio0(),ex=extrasInicio();if(!ex)return h;const g=h.
 function resumo(){const m=MES(),L=S.log.filter(l=>l.d.slice(0,7)==m),c=t=>L.filter(l=>l.t==t).length;
   return `<h2>Resumo do mês</h2><div class="card"><div class="row"><span>Alunos ativos</span><b>${ACT().length}</b></div><div class="row"><span>Presenças</span><b>${c('presente')}</b></div><div class="row"><span>Faltas</span><b>${c('falta')}</b></div><div class="row"><span>Reposições feitas</span><b>${c('reposicao')}</b></div><div class="row"><span>Reposições pendentes</span><b>${ACT().reduce((s,p)=>s+pend(p.id),0)}</b></div></div>`}
 function rjCard(){const L=ACT().filter(p=>+p.fee>0),last=S.rj.slice(-1)[0];
-  return `<h2>Reajuste anual</h2><div class="card"><p class="mut">Aplica o percentual a todos os pacientes ativos com mensalidade. O valor anterior fica guardado.${last?' Último reajuste: '+fmt(last.d)+' ('+last.pct+'%).':''}</p><label>Percentual (%)</label><input id="rj-p" type="number" step="0.1" inputmode="decimal" value="${esc(reajPct)}">`+(reajAsk?`<p><b>Aplicar ${esc(reajPct)}% em ${L.length} paciente(s)?</b></p><div class="acts"><button class="btn pri" data-a="rjgo">Sim, aplicar</button><button class="btn" data-a="rjno">Cancelar</button></div>`:`<div class="acts"><button class="btn pri" data-a="rjask">Aplicar a todos</button><button class="btn" data-a="rjmsg">Avisar pacientes</button></div>`)+`</div>`}
+  return `<h2>Reajuste anual</h2><div class="card"><p class="mut">Aplica o percentual a todos os pacientes ativos com mensalidade, aos atendimentos de Fisio na clínica e domiciliar e à tabela de preços. Os valores anteriores ficam guardados.${last?' Último reajuste: '+fmt(last.d)+' ('+last.pct+'%).':''}</p><label>Percentual (%)</label><input id="rj-p" type="number" step="0.1" inputmode="decimal" value="${esc(reajPct)}">`+(reajAsk?`<p><b>Aplicar ${esc(reajPct)}% em ${L.length} paciente(s)?</b></p><div class="acts"><button class="btn pri" data-a="rjgo">Sim, aplicar</button><button class="btn" data-a="rjno">Cancelar</button></div>`:`<div class="acts"><button class="btn pri" data-a="rjask">Aplicar a todos</button><button class="btn" data-a="rjmsg">Avisar pacientes</button></div>`)+`</div>`}
 function fin(){return fin0()+resumo()+expResumo()+(ROLE=='sec'?'':priceCard()+rjCard())}
 function rjmView(){const pct=parseFloat(reajPct)||0,L=ACT().filter(p=>+p.fee>0);
   return `<h1>Avisar reajuste</h1><p class="sub" style="text-transform:none">Aviso de ${pct}% a partir de março, com 30 dias de antecedência.</p>`+(L.map(p=>{const nv=NUMF(CUR(p)=='PYG'?Math.round(+p.fee*(1+pct/100)/1000)*1000:+p.fee*(1+pct/100),CUR(p));FX={pct:String(pct),nv};const u=wa(p,mk('reaj',p));return `<div class="card row"><div><div class="nm">${esc(p.name)}</div><div class="mut">${MOP(p)} → ${nv}</div></div>${u?`<a class="btn pri" target="_blank" rel="noopener" href="${u}">Enviar aviso</a>`:'<span class="mut">Sem telefone</span>'}</div>`}).join('')||'<div class="empty">Nenhum paciente com mensalidade.</div>')}
@@ -764,6 +770,673 @@ function attView(p){const a=S.att.find(x=>x.id==attv);if(!a){attv=null;return an
     }
   });
 })();
+
+
+// ===== v9: módulo completo de Fisio (clínica + domiciliar) =====
+if(!CLI_KEYS.includes('fisioCli'))CLI_KEYS.push('fisioCli');
+var planForm=null,sessForm=null,scaleForm=false,altaForm=null,pendingPlan=null;
+const MODS=['Fisio na clínica','Fisio domiciliar','Pilates no studio'];
+const MODCOR={'Fisio na clínica':'#7c5cbf','Fisio domiciliar':'#2e7d6b','Pilates no studio':'#b07a45'};
+function fisioInit(){
+  S.planos=Array.isArray(S.planos)?S.planos:[];S.sessoes=Array.isArray(S.sessoes)?S.sessoes:[];
+  S.cobrancas=Array.isArray(S.cobrancas)?S.cobrancas:[];
+  if(!S.fisioCli||Array.isArray(S.fisioCli))S.fisioCli={escalas:[],altas:[],info:{}};
+  S.fisioCli.escalas=S.fisioCli.escalas||[];S.fisioCli.altas=S.fisioCli.altas||[];S.fisioCli.info=S.fisioCli.info||{};
+  const ids=new Set(S.p.map(p=>String(p.id)));
+  S.planos=S.planos.filter(x=>ids.has(String(x.p)));S.sessoes=S.sessoes.filter(x=>ids.has(String(x.p)));
+  S.cobrancas=S.cobrancas.filter(x=>ids.has(String(x.p)));
+  if(ROLE!='sec'){S.fisioCli.escalas=S.fisioCli.escalas.filter(x=>ids.has(String(x.p)));S.fisioCli.altas=S.fisioCli.altas.filter(x=>ids.has(String(x.p)))}
+  [['fc-av','Fisio na clínica · sessão avulsa',0],['fd-av','Fisio domiciliar · sessão avulsa',200],['fc-pac','Fisio na clínica · pacote',0],['fd-pac','Fisio domiciliar · pacote',0],['fd-m1','Fisio domiciliar mensal · 1x por semana',800],['fd-m2','Fisio domiciliar mensal · 2x por semana',1520],['fd-m3','Fisio domiciliar mensal · 3x por semana',2160],['fd-s1','Fisio domiciliar por atendimento · 1x por semana',200],['fd-s2','Fisio domiciliar por atendimento · 2x por semana',190],['fd-s3','Fisio domiciliar por atendimento · 3x por semana',180]].forEach(x=>{
+    if(S.prices&&!S.prices.some(y=>y.k==x[0]))S.prices.push({k:x[0],n:x[1],r:x[2],g:0})});
+}
+const _v3init=v3init;v3init=function(){_v3init();fisioInit()};
+const planosDe=p=>S.planos.filter(x=>x.p==p.id);
+const planosAtivos=p=>planosDe(p).filter(x=>x.status!='Alta'&&x.status!='Encerrado');
+const planoById=id=>S.planos.find(x=>x.id==id);
+function taxaDomiciliar(x){const n=Math.min(3,Math.max(1,(x.days||[]).length||1));const pr=(S.prices||[]).find(y=>y.k=='fd-s'+n);return pr?(x.cur=='PYG'?+pr.g||0:+pr.r||0):[0,200,190,180][n]}
+const minT=t=>{const a=String(t||'').split(':');return (+a[0]||0)*60+(+a[1]||0)};
+const hhmm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+function planLocal(p,x){return x.mod=='Fisio domiciliar'?(x.addr||p.end||'Endereço da paciente'):(x.local||(x.mod=='Fisio na clínica'?'Clínica':'Studio'))}
+function sessDePlan(x){return S.sessoes.filter(s=>s.plan==x.id)}
+function pkgUsed(x){return sessDePlan(x).filter(s=>s.status=='presente').length}
+function pkgLeft(x){return Math.max(0,(+x.pkgTotal||0)-pkgUsed(x))}
+function planResumo(p,x){
+  const dias=(x.days||[]).map(d=>DIAS[d]).join(', ');
+  let s=[x.mod,x.status||'Ativo',dias,x.time?x.time+' · '+(x.dur||50)+' min':'',x.travel?'+ '+x.travel+' min deslocamento':'',planLocal(p,x)].filter(Boolean).join(' · ');
+  if(x.charge=='Pacote de sessões')s+=' · Pacote: '+pkgUsed(x)+'/'+(+x.pkgTotal||0)+' sessões ('+pkgLeft(x)+' restantes)';
+  else if(x.charge)s+=' · '+(x.charge=='Sessão avulsa'?'Por atendimento':x.charge)+(+x.fee>0?' · '+NUMF(x.fee,x.cur||'BRL'):'');
+  return s;
+}
+function conflitos(x,ignoreId){
+  const out=[];if(!x.time||!(x.days||[]).length)return out;
+  const ini=minT(x.time),fim=ini+(+x.dur||50)+(+x.travel||0);
+  ACT0().forEach(p=>{if(p.time&&(p.days||[]).some(d=>x.days.includes(d))){
+    const a=minT(p.time),b=a+60;if(ini<b&&a<fim)out.push(p.name+' ('+(p.serv||'Pilates')+' '+p.time+')')}});
+  S.planos.forEach(y=>{if(y.id==ignoreId||y.status=='Alta'||y.status=='Encerrado'||!y.time)return;
+    if((y.days||[]).some(d=>x.days.includes(d))){const a=minT(y.time),b=a+(+y.dur||50)+(+y.travel||0);
+      if(ini<b&&a<fim){const p=P(y.p);out.push((p?p.name:'Paciente')+' ('+y.mod+' '+y.time+')')}}});
+  return [...new Set(out)];
+}
+function novaCobranca(p,x,desc,valor,venc,extra){
+  const c=Object.assign({id:Date.now()+Math.floor(Math.random()*999),p:p.id,plan:x.id,mod:x.mod,desc,valor:+valor||0,cur:x.cur||'BRL',venc:venc||TODAY,status:'aberta',forma:x.pag||''},extra||{});
+  S.cobrancas.push(c);return c;
+}
+function planFormHtml(p){
+  const x=planForm=='new'?{mod:'Fisio domiciliar',status:'Ativo',days:[],dur:50,travel:30,charge:'Pacote de sessões',pkgQtd:10,pkgTotal:10,cur:CUR(p),d1:TODAY}:planoById(planForm);
+  if(!x)return'';
+  const info=(S.fisioCli.info||{})[x.id]||{};
+  const I=(id,l,v,ex)=>`<label>${l}</label><input id="${id}" value="${esc(v==null?'':v)}" ${ex||''}>`;
+  return `<div class="card" style="border-color:var(--acc)"><h2 style="margin-top:0">${planForm=='new'?'Novo atendimento':'Editar atendimento'}</h2>
+  <label>Modalidade</label>${selF('fp-mod',MODS,x.mod)}
+  <label>Situação</label>${selF('fp-status',['Ativo','Pausado','Alta','Encerrado'],x.status||'Ativo')}
+  <label>Dias fixos (deixe sem marcar se for horário variável)</label><div class="days">${DIAS.map((d,i)=>`<label><input type="checkbox" class="fp-day" value="${i}" ${(x.days||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+  ${I('fp-time','Horário',x.time,'type="time"')}
+  <div style="display:flex;gap:8px"><div style="flex:1">${I('fp-dur','Duração (min)',x.dur||50,'type="number" min="10" step="5" inputmode="numeric"')}</div><div style="flex:1">${I('fp-travel','Deslocamento (min)',x.travel||0,'type="number" min="0" step="5" inputmode="numeric"')}</div></div>
+  ${I('fp-local','Local (clínica/studio)',x.local,'placeholder="Ex.: Clínica, sala 2"')}
+  ${I('fp-addr','Endereço do atendimento domiciliar',x.addr||p.end,'placeholder="Rua, número, bairro, cidade"')}
+  ${I('fp-ref','Ponto de referência / como chegar',x.ref)}
+  ${I('fp-resp','Responsável ou cuidador no local',x.resp)}
+  ${ROLE=='sec'?'':`<label>Encaminhamento / diagnóstico informado</label><input id="fp-diag" value="${esc(info.diag||'')}" placeholder="Ex.: pós-operatório de joelho"><label>Objetivo do tratamento (detalhe)</label><textarea id="fp-obj" style="min-height:60px">${esc(info.obj||'')}</textarea>`}
+  <label>Forma de cobrança</label><select id="fp-charge">
+  <option value="Pacote de sessões" ${x.charge=='Pacote de sessões'?'selected':''}>Pacote de sessões (ex.: 10 sessões, renova quando acabar)</option>
+  <option value="Sessão avulsa" ${x.charge=='Sessão avulsa'?'selected':''}>Por atendimento (cobra a cada presença)</option>
+  <option value="Mensalidade" ${x.charge=='Mensalidade'?'selected':''}>Mensalidade (valor fixo por mês)</option></select>
+  <p class="mut">Valores do domiciliar: 1x por semana R$ 200 por atendimento (R$ 800 mensais); 2x por semana R$ 190 por atendimento (R$ 1.520 mensais); 3x por semana R$ 180 por atendimento (R$ 2.160 mensais). No pacote, o app só conta as sessões e o valor é o que você digitar.</p>
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Moeda</label><select id="fp-cur"><option value="BRL" ${(x.cur||'BRL')=='BRL'?'selected':''}>Reais (R$)</option><option value="PYG" ${x.cur=='PYG'?'selected':''}>Guaranis (Gs)</option></select></div><div style="flex:1">${I('fp-fee','Valor combinado (atendimento, pacote ou mês)',x.fee,'type="number" inputmode="decimal"')}</div></div>
+  <div style="display:flex;gap:8px"><div style="flex:1">${I('fp-pkgqtd','Sessões por pacote',x.pkgQtd||10,'type="number" min="1" inputmode="numeric"')}</div><div style="flex:1">${I('fp-due','Vencimento (dia)',x.due,'type="number" min="1" max="31" inputmode="numeric"')}</div></div>
+  <label>Forma de pagamento</label>${selF('fp-pag',['Dinheiro','Pix','Cartão de débito','Cartão de crédito'],x.pag)}
+  ${I('fp-d1','Início',x.d1||TODAY,'type="date"')}
+  <label>Observações (detalhe, se necessário)</label><textarea id="fp-obs" style="min-height:60px">${esc(x.obs||'')}</textarea>
+  <div class="acts"><button class="btn pri" data-a="plansave" data-id="${p.id}">Salvar atendimento</button><button class="btn" data-a="plancancel">Cancelar</button></div></div>`;
+}
+function sessFormHtml(p,x){
+  return `<div class="card"><b>Agendar sessão avulsa ou remarcar</b>
+  <label>Data</label><input id="fs-d" type="date" value="${AD}">
+  <label>Horário</label><input id="fs-t" type="time" value="${esc(x.time||'')}">
+  <div style="display:flex;gap:8px"><div style="flex:1"><label>Duração (min)</label><input id="fs-dur" type="number" value="${x.dur||50}"></div><div style="flex:1"><label>Deslocamento (min)</label><input id="fs-travel" type="number" value="${x.travel||0}"></div></div>
+  <label>Observação</label><input id="fs-obs" placeholder="Ex.: remarcação, avaliação, retorno">
+  <div class="acts"><button class="btn pri" data-a="sesssave" data-id="${x.id}">Agendar</button><button class="btn" data-a="sesscancel">Fechar</button></div></div>`;
+}
+function scaleHtml(p){
+  if(ROLE=='sec')return'';
+  const L=S.fisioCli.escalas.filter(x=>x.p==p.id).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+  let h='<h2>Escalas e testes</h2>';
+  if(scaleForm)h+=`<div class="card"><label>Escala ou teste</label>${selF('sc-tipo',['Dor (EVA 0–10)','Esforço percebido (Borg 0–10)','Timed Up and Go (segundos)','Sentar e levantar 30s (repetições)','Escala de Berg (0–56)','Índice de Barthel (0–100)','Força muscular MRC (0–5)','Goniometria (graus)','Outra'],'Dor (EVA 0–10)')}
+  <label>Data</label><input id="sc-d" type="date" value="${TODAY}">
+  <label>Resultado</label><input id="sc-v" type="number" step="0.1" inputmode="decimal">
+  <label>Detalhe (se necessário)</label><input id="sc-obs" placeholder="Ex.: joelho direito, flexão">
+  <div class="acts"><button class="btn pri" data-a="scalesave" data-id="${p.id}">Salvar resultado</button><button class="btn" data-a="scalecancel">Cancelar</button></div></div>`;
+  else h+=`<div class="acts"><button class="btn pri" data-a="scalenew">+ Registrar escala/teste</button></div>`;
+  h+=L.length?L.map(x=>{const prev=L.find(y=>y.tipo==x.tipo&&y.d<x.d);const dif=prev?' · antes '+prev.valor+' ('+(+x.valor>+prev.valor?'+':'')+(Math.round((+x.valor-+prev.valor)*10)/10)+')':'';
+    return `<div class="card row"><div><div class="nm">${esc(x.tipo)}: ${esc(x.valor)}</div><div class="mut">${fmt(x.d)}${x.obs?' · '+esc(x.obs):''}${dif}</div></div><button class="btn del" data-a="scaledel" data-id="${x.id}">Excluir</button></div>`}).join(''):'<div class="empty">Nenhuma escala registrada.</div>';
+  return h;
+}
+function altaHtml(p){
+  if(ROLE=='sec')return'';
+  const L=S.fisioCli.altas.filter(x=>x.p==p.id).sort((a,b)=>b.d.localeCompare(a.d));
+  let h='<h2>Alta e encerramento do tratamento</h2>';
+  if(altaForm){const x=planoById(altaForm);h+=`<div class="card"><b>Alta — ${esc(x?x.mod:'')}</b>
+    <label>Data da alta</label><input id="al-d" type="date" value="${TODAY}">
+    <label>Motivo</label>${selF('al-motivo',['Objetivos alcançados','Alta com orientações domiciliares','Encaminhamento para outro serviço','Paciente interrompeu o tratamento','Mudança de cidade','Outro'],'Objetivos alcançados')}
+    <label>Orientações e exercícios para casa (detalhe)</label><textarea id="al-ori" style="min-height:80px"></textarea>
+    <label>Retorno recomendado</label>${selF('al-ret',['Sem retorno programado','30 dias','60 dias','90 dias','Se houver dor ou piora'],'Se houver dor ou piora')}
+    <div class="acts"><button class="btn pri" data-a="altasave" data-id="${altaForm}">Salvar alta</button><button class="btn" data-a="altacancel">Cancelar</button></div></div>`}
+  h+=L.length?L.map(x=>`<div class="card"><div class="nm">${esc(x.mod)} · alta em ${fmt(x.d)}</div><div class="mut">${esc(x.motivo)} · Retorno: ${esc(x.retorno)}</div>${x.orientacoes?'<div>'+esc(x.orientacoes)+'</div>':''}<div class="acts"><button class="btn" data-a="altaprint" data-id="${x.id}">Imprimir relatório de alta</button></div></div>`).join(''):'<div class="empty">Nenhuma alta registrada.</div>';
+  return h;
+}
+function atendTab(p){
+  fisioInit();
+  const prV=k=>{const pr=(S.prices||[]).find(y=>y.k==k);return pr?+pr.r||0:0};
+  const fmtV=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  const msgValores='Sobre os valores do atendimento domiciliar, trabalho com algumas opções de frequência, assim conseguimos encontrar a melhor forma de acompanhamento para você.\n\n• 1 vez por semana: '+fmtV(prV('fd-s1')||200)+' por atendimento ('+fmtV(prV('fd-m1')||800)+' mensais).\n\n• 2 vezes por semana: '+fmtV(prV('fd-s2')||190)+' por atendimento ('+fmtV(prV('fd-m2')||1520)+' mensais).\n\n• 3 vezes por semana: '+fmtV(prV('fd-s3')||180)+' por atendimento ('+fmtV(prV('fd-m3')||2160)+' mensais).\n\nConforme aumenta a frequência dos atendimentos, consigo oferecer uma condição melhor no valor de cada sessão.\n\nA ideia é proporcionar um acompanhamento individualizado, com toda a atenção e cuidado necessários, no conforto da sua casa. 😊';
+  let h='<p class="mut">Um prontuário só, com quantos atendimentos precisar: Pilates no studio, Fisio na clínica e Fisio domiciliar, cada um com agenda, local e cobrança próprios.</p>'
+    +(wa(p,msgValores)?`<div class="acts" style="margin-top:0"><a class="btn" target="_blank" rel="noopener" href="${wa(p,msgValores)}">Enviar valores do domiciliar no WhatsApp</a></div>`:'');
+  if(p.serv||(p.days||[]).length||+p.fee>0)h+=`<div class="card" style="border-left:6px solid #b07a45"><div class="nm">Cadastro principal · ${esc(p.serv||'Pilates')}</div><div class="mut">${(p.days||[]).map(d=>DIAS[d]).join(', ')}${p.time?' · '+esc(p.time):''}${+p.fee>0?' · '+MOP(p):''}</div><div class="mut">Este é o plano que já existia no cadastro. Para Fisio, adicione um atendimento abaixo.</div></div>`;
+  h+=planosDe(p).map(x=>{
+    const addr=planLocal(p,x),mapa=x.mod=='Fisio domiciliar'&&addr?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}">Abrir no mapa</a>`:'';
+    const msg='Oii, '+first(p)+'! Confirmando seu atendimento de '+x.mod.toLowerCase()+(x.time?' às '+x.time:'')+(x.mod=='Fisio domiciliar'?' na sua casa':'')+'. Qualquer imprevisto, me avise. Obrigada!';
+    const w=wa(p,msg)?`<a class="btn" target="_blank" rel="noopener" href="${wa(p,msg)}">Confirmar no WhatsApp</a>`:'';
+    const ult=sessDePlan(x).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
+    return `<div class="card" style="border-left:6px solid ${MODCOR[x.mod]||'var(--acc)'}"><div class="nm">${esc(x.mod)} <span class="tag">${esc(x.status||'Ativo')}</span></div>
+    <div class="mut">${esc(planResumo(p,x))}</div>
+    ${x.ref?`<div class="mut">Referência: ${esc(x.ref)}</div>`:''}${x.resp?`<div class="mut">Responsável/cuidador: ${esc(x.resp)}</div>`:''}${x.obs?`<div>${esc(x.obs)}</div>`:''}
+    ${ult.length?'<div class="mut" style="margin-top:8px">Últimas sessões: '+ult.map(s=>fmt(s.d)+' '+({presente:'presente',falta:'faltou',cancelada:'cancelada',agendada:'agendada'}[s.status]||s.status)).join(' · ')+'</div>':''}
+    <div class="acts"><button class="btn pri" data-a="fichaplan" data-id="${x.id}">Abrir ficha deste local</button>${mapa}${w}<button class="btn" data-a="sessnew" data-id="${x.id}">Agendar sessão</button>
+    ${x.charge=='Pacote de sessões'?`<button class="btn" data-a="pkgrenew" data-id="${x.id}">Renovar pacote</button>`:''}
+    <button class="btn" data-a="planedit" data-id="${x.id}">Editar</button>
+    ${ROLE=='sec'?'':`<button class="btn" data-a="altanew" data-id="${x.id}">Dar alta</button>`}
+    <button class="btn del" data-a="plandel" data-id="${x.id}">Excluir</button></div>
+    ${sessForm==x.id?sessFormHtml(p,x):''}</div>`}).join('');
+  h+=planForm?planFormHtml(p):`<div class="acts"><button class="btn pri" data-a="plannew">+ Adicionar atendimento (Fisio clínica, domiciliar ou Pilates)</button></div>`;
+  h+=scaleHtml(p)+altaHtml(p);
+  return h;
+}
+const _detalhe=detalhe;
+detalhe=function(p){
+  if(ptab=='atend')return `<button class="btn" data-a="pmenu">Voltar</button><h1 style="margin-top:14px">Atendimentos e planos</h1><p class="sub" style="text-transform:none">${esc(p.name)}</p>`+atendTab(p);
+  let h=_detalhe(p);
+  if(!ptab){
+    const mods=planosAtivos(p).map(x=>x.mod);
+    const tile=`<button class="tile" data-a="ptab" data-id="atend"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>Atendimentos e planos</b><span class="mut">${mods.length?esc([...new Set(mods)].join(' · ')):'Fisio na clínica, domiciliar e Pilates'}</span></span></button>`;
+    h=h.replace('<div class="acts" style="margin-top:22px">',tile+'<div class="acts" style="margin-top:22px">');
+  }
+  return h;
+};
+function ocorrencias(d){
+  fisioInit();const dow=new Date(d+'T12:00:00').getDay(),out=[];
+  S.planos.forEach(x=>{
+    if(x.status=='Alta'||x.status=='Encerrado'||x.status=='Pausado')return;
+    const p=P(x.p);if(!p||p.arq||pausedOn(p,d))return;
+    if(x.d1&&d<x.d1)return;
+    const avulsas=S.sessoes.filter(s=>s.plan==x.id&&s.d==d&&s.oneoff);
+    if((x.days||[]).includes(dow)&&x.time){
+      const s=S.sessoes.find(s=>s.plan==x.id&&s.d==d&&!s.oneoff);
+      out.push({p,x,s,t:(s&&s.t)||x.time,dur:(s&&s.dur)||x.dur||50,travel:(s&&s.travel!=null)?s.travel:(x.travel||0),status:s?s.status:'agendada'});
+    }
+    avulsas.forEach(s=>out.push({p,x,s,t:s.t||x.time||'',dur:s.dur||x.dur||50,travel:s.travel||0,status:s.status||'agendada',oneoff:true}));
+  });
+  return out.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
+}
+function agendaFisioHtml(){
+  const L=ocorrencias(AD);if(!L.length)return'';
+  const conf=[];
+  L.forEach((a,i)=>{const ai=minT(a.t),af=ai+(+a.dur||50)+(+a.travel||0);
+    ACT0().forEach(p=>{if(p.time&&(p.days||[]).includes(new Date(AD+'T12:00:00').getDay())){const bi=minT(p.time);if(ai<bi+60&&bi<af)conf.push(a.p.name+' × '+p.name+' ('+p.time+')')}});
+    L.slice(i+1).forEach(b=>{const bi=minT(b.t),bf=bi+(+b.dur||50)+(+b.travel||0);if(ai<bf&&bi<af)conf.push(a.p.name+' × '+b.p.name)})});
+  let h='<h2>Fisio e atendimentos individuais</h2>';
+  if(conf.length)h+=`<div class="card" style="border-color:var(--bad)"><b>⚠ Conflito de horário</b><div class="mut">${esc([...new Set(conf)].join(' · '))}. Confira duração e deslocamento.</div></div>`;
+  h+=L.map(o=>{
+    const addr=planLocal(o.p,o.x),fim=hhmm(minT(o.t)+(+o.dur||50));
+    const mapa=o.x.mod=='Fisio domiciliar'&&addr?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}">Mapa</a>`:'';
+    const msg='Oii, '+first(o.p)+'! Confirmando seu atendimento de '+o.x.mod.toLowerCase()+' hoje às '+o.t+(o.x.mod=='Fisio domiciliar'?' na sua casa':'')+'. Qualquer imprevisto, me avise. Obrigada!';
+    const w=wa(o.p,msg)?`<a class="btn" target="_blank" rel="noopener" href="${wa(o.p,msg)}">WhatsApp</a>`:'';
+    const key=o.x.id+'|'+AD+'|'+(o.oneoff?o.s.id:'fixa');
+    return `<div class="card" style="border-left:6px solid ${MODCOR[o.x.mod]||'var(--acc)'}">
+    <div class="nm">${esc(o.t)}–${fim} · ${esc(o.p.name)} <span class="tag">${esc(o.x.mod)}</span>${o.oneoff?' <span class="tag">Avulsa/remarcada</span>':''}</div>
+    <div class="mut">${esc(addr)}${o.travel?' · + '+o.travel+' min de deslocamento (livre às '+hhmm(minT(o.t)+(+o.dur||50)+(+o.travel||0))+')':''}${o.x.charge=='Pacote de sessões'?' · Pacote: '+pkgLeft(o.x)+' restante(s)':''}</div>
+    ${o.s&&o.s.obs?`<div class="mut">${esc(o.s.obs)}</div>`:''}
+    <div class="acts"><button class="btn ${o.status=='presente'?'on':''}" data-a="fsmark" data-id="${key}" data-t="presente">Presente</button>
+    <button class="btn ${o.status=='falta'?'off':''}" data-a="fsmark" data-id="${key}" data-t="falta">Faltou</button>
+    <button class="btn ${o.status=='cancelada'?'off':''}" data-a="fsmark" data-id="${key}" data-t="cancelada">Cancelada</button>
+    ${mapa}${w}${o.status=='presente'&&ROLE!='sec'?`<button class="btn pri" data-a="fsievo" data-id="${o.x.id}">Registrar evolução</button>`:''}
+    <button class="btn" data-a="fsopen" data-id="${o.p.id}">Abrir paciente</button></div></div>`}).join('');
+  return h;
+}
+const _hoje=hoje;
+hoje=function(){let h=_hoje();const f=agendaFisioHtml();if(!f)return h;
+  return h.includes('<h2>Lista de espera</h2>')?h.replace('<h2>Lista de espera</h2>',f+'<h2>Lista de espera</h2>'):h+f};
+const _inicio=inicio;
+inicio=function(){let h=_inicio();const L=ocorrencias(TODAY).filter(o=>o.status=='agendada'||o.status=='presente');
+  const cob=S.cobrancas.filter(c=>c.status!='paga'&&c.venc<=TODAY);
+  if(!L.length&&!cob.length)return h;
+  let extra='<h2>Fisio de hoje</h2>'+(L.length?L.map(o=>`<div class="card row"><div><div class="nm">${esc(o.t)} · ${esc(o.p.name)}</div><div class="mut">${esc(o.x.mod)} · ${esc(planLocal(o.p,o.x))}</div></div><button class="btn pri" data-a="goagenda">Agenda</button></div>`).join(''):'<div class="empty">Nenhum atendimento individual hoje.</div>');
+  if(cob.length)extra+=`<div class="card row"><div><div class="nm">Cobranças de Fisio em aberto</div><div class="mut">${cob.length} cobrança(s) vencendo ou vencida(s)</div></div><button class="btn pri" data-a="gofin">Financeiro</button></div>`;
+  return h.replace('<button class="fab"',extra+'<button class="fab"')};
+function finFisioHtml(){
+  fisioInit();const m=MES();
+  const L=S.cobrancas.slice().sort((a,b)=>(a.status=='paga')-(b.status=='paga')||a.venc.localeCompare(b.venc));
+  let h='<h2>Financeiro da Fisio e atendimentos individuais</h2>';
+  if(!L.length)h+='<div class="empty">Nenhuma cobrança de Fisio ainda. Ela é criada ao salvar pacote/mensalidade ou ao marcar presença em sessão avulsa.</div>';
+  MODS.forEach(mod=>{['BRL','PYG'].forEach(cur=>{
+    const doMes=L.filter(c=>c.mod==mod&&(c.cur||'BRL')==cur&&String(c.venc).slice(0,7)==m);
+    if(!doMes.length)return;
+    const rec=doMes.filter(c=>c.status=='paga').reduce((s,c)=>s+ +c.valor,0);
+    const abe=doMes.filter(c=>c.status!='paga').reduce((s,c)=>s+ +c.valor,0);
+    h+=`<div class="card"><div class="row"><span>${mod}</span><b>${NUMF(rec,cur)} recebido · ${NUMF(abe,cur)} em aberto</b></div></div>`})});
+  h+=L.filter(c=>c.status!='paga'||String(c.venc).slice(0,7)==m).map(c=>{
+    const p=P(c.p),vencida=c.status!='paga'&&c.venc<TODAY;
+    return `<div class="card"><div class="row"><div><div class="nm">${esc(p?p.name:'Paciente')}</div>
+    <div class="mut">${esc(c.mod)} · ${esc(c.desc)} · <span class="val">${NUMF(c.valor,c.cur)}</span> · vence ${fmt(c.venc)}</div></div>
+    <span class="tag" ${vencida?'style="background:var(--bad);color:var(--accT)"':''}>${c.status=='paga'?'Pago':vencida?'Vencido':'Em aberto'}</span></div>
+    <div class="acts"><button class="btn ${c.status=='paga'?'on':''}" data-a="cobrpay" data-id="${c.id}">${c.status=='paga'?'Pago (desfazer)':'Marcar como pago'}</button>
+    ${c.status!='paga'&&p&&wa(p,'')?`<a class="btn" target="_blank" rel="noopener" href="${wa(p,'Oii, '+first(p)+'! Passando para lembrar do valor de '+NUMF(c.valor,c.cur)+' referente a '+c.desc.toLowerCase()+', com vencimento em '+fmt(c.venc)+'. Obrigada!')}">Cobrar no WhatsApp</a>`:''}</div></div>`}).join('');
+  const pacotes=S.planos.filter(x=>x.charge=='Pacote de sessões'&&x.status!='Alta'&&x.status!='Encerrado');
+  if(pacotes.length)h+='<h2>Pacotes de sessões</h2>'+pacotes.map(x=>{const p=P(x.p);return `<div class="card row"><div><div class="nm">${esc(p?p.name:'')}</div><div class="mut">${esc(x.mod)} · ${pkgUsed(x)} de ${+x.pkgTotal||0} sessões usadas</div></div><span class="tag">${pkgLeft(x)} restante(s)</span></div>`}).join('');
+  return h;
+}
+const _fin=fin;fin=function(){return _fin()+finFisioHtml()};
+const _relTab=relTab;
+relTab=function(p){let h=_relTab(p);const L=planosDe(p);if(!L.length)return h;
+  h+='<h2>Atendimentos</h2>'+L.map(x=>`<div class="card"><b>${esc(x.mod)}</b><br>${esc(planResumo(p,x))}<br>Sessões presentes: ${sessDePlan(x).filter(s=>s.status=='presente').length} · Faltas: ${sessDePlan(x).filter(s=>s.status=='falta').length} · Canceladas: ${sessDePlan(x).filter(s=>s.status=='cancelada').length}</div>`).join('');
+  if(ROLE!='sec'){const E=S.fisioCli.escalas.filter(x=>x.p==p.id).sort((a,b)=>a.d.localeCompare(b.d));
+    if(E.length)h+='<h2>Escalas e testes</h2><div class="card">'+E.map(x=>fmt(x.d)+' · '+esc(x.tipo)+': <b>'+esc(x.valor)+'</b>'+(x.obs?' ('+esc(x.obs)+')':'')).join('<br>')+'</div>'}
+  return h};
+const _cadMiss=cadMiss;
+cadMiss=function(p){let m=_cadMiss(p);if(planosAtivos(p).length)m=m.filter(x=>!['serviço','frequência','dias','horário','valor'].includes(x));return m};
+EVF[0].o.push('Terapia manual','Cinesioterapia','Eletrotermofototerapia','Treino de marcha','Treino de transferências','Exercícios domiciliares orientados');
+const _newEvo=newEvo;
+newEvo=function(pid,rep){const n=_newEvo(pid,rep);
+  if(pendingPlan){const x=planoById(pendingPlan),p=P(pid);n.plan=pendingPlan;
+    if(x){n.data.modalidade=x.mod;n.data.local=planLocal(p,x);n.data.data=AD}
+    pendingPlan=null;save()}
+  return n};
+const _evoForm=evoForm;
+evoForm=function(a,p){let h=_evoForm(a,p);
+  if(a.data&&a.data.modalidade)h=h.replace('Registro de atendimento</p>','Registro de atendimento · '+esc(a.data.modalidade)+(a.data.local?' · '+esc(a.data.local):'')+'</p>');
+  return h};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  const g=i=>{const el=document.getElementById(i);return el?el.value:''};
+  if(a=='plannew'){planForm='new';render();return}
+  if(a=='planedit'){planForm=+id;render();return}
+  if(a=='plancancel'){planForm=null;render();return}
+  if(a=='sessnew'){sessForm=+id;render();return}
+  if(a=='sesscancel'){sessForm=null;render();return}
+  if(a=='scalenew'){scaleForm=true;render();return}
+  if(a=='scalecancel'){scaleForm=false;render();return}
+  if(a=='altanew'){altaForm=+id;render();return}
+  if(a=='altacancel'){altaForm=null;render();return}
+  if(a=='goagenda'){tab='hoje';AD=TODAY;render();return}
+  if(a=='fsopen'){tab='pac';sel=id;ptab='atend';render();return}
+  if(a=='plansave'){
+    const p=P(id);if(!p)return;
+    const x=planForm=='new'?{id:Date.now(),p:p.id}:planoById(planForm);if(!x)return;
+    Object.assign(x,{mod:g('fp-mod'),status:g('fp-status'),days:[...document.querySelectorAll('.fp-day:checked')].map(v=>+v.value),
+      time:g('fp-time'),dur:+g('fp-dur')||50,travel:+g('fp-travel')||0,local:g('fp-local').trim(),addr:g('fp-addr').trim(),
+      ref:g('fp-ref').trim(),resp:g('fp-resp').trim(),charge:g('fp-charge'),cur:g('fp-cur')||'BRL',fee:+g('fp-fee')||0,
+      pkgQtd:+g('fp-pkgqtd')||10,due:+g('fp-due')||0,pag:g('fp-pag'),d1:g('fp-d1')||TODAY,obs:g('fp-obs').trim()});
+    if(!x.fee){
+      if(x.mod=='Fisio domiciliar'&&x.charge=='Sessão avulsa')x.fee=taxaDomiciliar(x);
+      else{const k=x.mod=='Fisio domiciliar'&&x.charge=='Mensalidade'?'fd-m'+Math.min(3,Math.max(1,(x.days||[]).length||1)):(x.mod=='Fisio domiciliar'?'fd-':'fc-')+(x.charge=='Pacote de sessões'?'pac':'av');
+        const pr=(S.prices||[]).find(y=>y.k==k);if(pr)x.fee=x.cur=='PYG'?+pr.g||0:+pr.r||0}}
+    const conf=conflitos(x,x.id);
+    if(conf.length&&!confirm('Atenção: este horário conflita com '+conf.join(', ')+'. Salvar mesmo assim?'))return;
+    if(planForm=='new'){x.pkgTotal=x.charge=='Pacote de sessões'?x.pkgQtd:0;S.planos.push(x)}
+    else if(x.charge=='Pacote de sessões'&&!x.pkgTotal)x.pkgTotal=x.pkgQtd;
+    if(ROLE!='sec'&&document.getElementById('fp-diag'))S.fisioCli.info[x.id]={diag:g('fp-diag').trim(),obj:g('fp-obj').trim()};
+    if(x.charge=='Pacote de sessões'&&x.fee>0&&!S.cobrancas.some(c=>c.plan==x.id&&c.tipo=='pacote'))
+      novaCobranca(p,x,'Pacote de '+x.pkgQtd+' sessões',x.fee,x.d1,{tipo:'pacote'});
+    if(x.charge=='Mensalidade'&&x.fee>0&&!S.cobrancas.some(c=>c.plan==x.id&&c.tipo=='mensalidade'&&String(c.venc).slice(0,7)==MES())){
+      const venc=MES()+'-'+pad(Math.min(28,x.due||+TODAY.slice(8)));novaCobranca(p,x,'Mensalidade '+mesNome(MES()),x.fee,venc,{tipo:'mensalidade'})}
+    planForm=null;save();render();return;
+  }
+  if(a=='plandel'){if(!confirm('Excluir este atendimento? As sessões e cobranças dele também serão excluídas. O prontuário continua.'))return;
+    S.planos=S.planos.filter(x=>x.id!=id);S.sessoes=S.sessoes.filter(x=>x.plan!=id);S.cobrancas=S.cobrancas.filter(x=>x.plan!=id);
+    if(S.fisioCli.info)delete S.fisioCli.info[id];save();render();return}
+  if(a=='pkgrenew'){const x=planoById(id),p=P(x.p);if(!x||!p)return;
+    if(!confirm('Renovar o pacote de '+x.pkgQtd+' sessões de '+p.name+'?'))return;
+    x.pkgTotal=(+x.pkgTotal||0)+(+x.pkgQtd||10);x.status='Ativo';
+    if(x.fee>0)novaCobranca(p,x,'Renovação de pacote de '+x.pkgQtd+' sessões',x.fee,TODAY,{tipo:'pacote'});
+    save();render();return}
+  if(a=='sesssave'){const x=planoById(id);if(!x)return;const d=g('fs-d'),t=g('fs-t');
+    if(!d||!t){alert('Informe data e horário da sessão.');return}
+    S.sessoes.push({id:Date.now(),p:x.p,plan:x.id,d,t,dur:+g('fs-dur')||x.dur||50,travel:+g('fs-travel')||0,obs:g('fs-obs').trim(),status:'agendada',oneoff:true});
+    sessForm=null;save();render();return}
+  if(a=='fsmark'){
+    const parts=String(id).split('|'),x=planoById(+parts[0]),d=parts[1],ref=parts[2],t=b.dataset.t;if(!x)return;
+    let s=ref=='fixa'?S.sessoes.find(y=>y.plan==x.id&&y.d==d&&!y.oneoff):S.sessoes.find(y=>y.id==ref);
+    if(!s){s={id:Date.now(),p:x.p,plan:x.id,d,t:x.time,dur:x.dur||50,travel:x.travel||0,status:'agendada'};S.sessoes.push(s)}
+    const novo=s.status==t?'agendada':t;
+    if(novo=='presente'&&x.charge=='Pacote de sessões'&&pkgLeft(x)<=0&&s.status!='presente')
+      if(!confirm('O pacote já acabou. Marcar presença mesmo assim? Depois renove o pacote no cadastro da paciente.'))return;
+    s.status=novo;
+    if(novo=='presente'&&x.charge=='Sessão avulsa'&&x.fee>0&&!S.cobrancas.some(c=>c.sessao==s.id))
+      novaCobranca(P(x.p),x,'Sessão de '+fmt(d),x.fee,d,{tipo:'avulsa',sessao:s.id});
+    save();render();return;
+  }
+  if(a=='fsievo'){const x=planoById(id);if(!x)return;pendingPlan=x.id;sel=x.p;tab='pac';ptab='pront';newEvo(x.p,false);render();return}
+  if(a=='cobrpay'){const c=S.cobrancas.find(x=>x.id==id);if(!c)return;
+    if(c.status=='paga'){c.status='aberta';delete c.pagoEm}else{c.status='paga';c.pagoEm=TODAY}
+    save();render();return}
+  if(a=='scalesave'){if(!g('sc-v')){alert('Informe o resultado da escala.');return}
+    S.fisioCli.escalas.push({id:Date.now(),p:+id,plan:(typeof fichaSel!='undefined'&&fichaSel&&fichaSel!='legado')?fichaSel:null,d:g('sc-d')||TODAY,tipo:g('sc-tipo'),valor:+g('sc-v'),obs:g('sc-obs').trim()});
+    scaleForm=false;save();render();return}
+  if(a=='scaledel'){S.fisioCli.escalas=S.fisioCli.escalas.filter(x=>x.id!=id);save();render();return}
+  if(a=='altasave'){const x=planoById(id);if(!x)return;
+    const alta={id:Date.now(),p:x.p,plan:x.id,mod:x.mod,d:g('al-d')||TODAY,motivo:g('al-motivo'),orientacoes:g('al-ori').trim(),retorno:g('al-ret')};
+    S.fisioCli.altas.push(alta);x.status='Alta';x.altaEm=alta.d;altaForm=null;save();render();return}
+  if(a=='altaprint'){const al=S.fisioCli.altas.find(x=>x.id==id),p=P(al.p),info=(S.fisioCli.info||{})[al.plan]||{};
+    prv=pgw(p,'Relatório de alta — '+al.mod,`<table>
+    <tr><td class="k">Paciente</td><td>${esc(p.name)}</td></tr>
+    <tr><td class="k">Data da alta</td><td>${fmt(al.d)}</td></tr>
+    <tr><td class="k">Motivo</td><td>${esc(al.motivo)}</td></tr>
+    ${info.diag?`<tr><td class="k">Encaminhamento/diagnóstico</td><td>${esc(info.diag)}</td></tr>`:''}
+    ${info.obj?`<tr><td class="k">Objetivo do tratamento</td><td>${esc(info.obj)}</td></tr>`:''}
+    <tr><td class="k">Orientações domiciliares</td><td>${esc(al.orientacoes||'Não informado')}</td></tr>
+    <tr><td class="k">Retorno recomendado</td><td>${esc(al.retorno)}</td></tr></table>`,true);
+    render();return}
+});
+
+
+// ===== v10: fichas separadas por modalidade/local + filtro de pacientes =====
+var fichaSel=null,listaMod='Todos';
+function modsDoPaciente(p){
+  fisioInit();const m=[];
+  if(p.serv=='Pilates'||((p.days||[]).length&&p.serv!='Fisioterapia'))m.push('Pilates no studio');
+  if(p.serv=='Fisioterapia')m.push('Fisio (cadastro principal)');
+  planosAtivos(p).forEach(x=>{if(!m.includes(x.mod))m.push(x.mod)});
+  return m;
+}
+const _lrows=lrows;
+lrows=function(){
+  const qq=q.trim().toLowerCase();
+  const f=p=>(!qq||p.name.toLowerCase().includes(qq))&&(listaMod=='Todos'||modsDoPaciente(p).includes(listaMod));
+  const s=(a,b)=>a.name.localeCompare(b.name,'pt');
+  const A=S.p.filter(p=>!p.arq&&f(p)).sort(s),R=S.p.filter(p=>p.arq&&f(p)).sort(s);
+  const row=p=>`<div class="card row" data-a="open" data-id="${p.id}" style="cursor:pointer"><div><div class="nm">${esc(p.name)}</div><div class="mut">${p.arq?'Inativo':esc(modsDoPaciente(p).join(' · ')||'Sem atendimento')}${p.time?' · '+esc(p.time):''}</div></div>${!p.arq&&cadMiss(p).length?'<span class="tag" style="background:var(--bad);color:var(--accT)">Incompleto</span> ':''}${!p.arq&&pend(p.id)?`<span class="tag">${pend(p.id)} a repor</span>`:''}</div>`;
+  return (A.length?A.map(row).join(''):'<div class="empty">Nenhum paciente neste local/modalidade.</div>')+(R.length?'<h2>Inativos</h2>'+R.map(row).join(''):'');
+};
+const _lista=lista;
+lista=function(){
+  let h=_lista();
+  const chips=['Todos','Pilates no studio','Fisio na clínica','Fisio domiciliar'].map(m=>
+    `<button class="btn ${listaMod==m?'pri':''}" data-a="modfilter" data-id="${m}">${m}</button>`).join('');
+  return h.replace('<input id="q"',`<div class="acts" style="margin:10px 0 0">${chips}</div><input id="q"`);
+};
+function fichaTab(p){
+  fisioInit();
+  const planos=planosDe(p);
+  if(fichaSel==null)fichaSel=planos.length?planos[0].id:'legado';
+  const sel=fichaSel=='legado'?null:planoById(fichaSel);
+  const chips=[`<button class="btn ${fichaSel=='legado'?'pri':''}" data-a="fichasel" data-id="legado">Cadastro principal${p.serv?' · '+esc(p.serv):''}</button>`]
+    .concat(planos.map(x=>`<button class="btn ${fichaSel==x.id?'pri':''}" data-a="fichasel" data-id="${x.id}">${esc(x.mod)}</button>`)).join('');
+  let h=`<p class="mut">Cada local tem a sua ficha separada: avaliação, evoluções, escalas e alta daquela modalidade. A agenda continua junta, com aviso de conflito de horários entre todos os locais.</p><div class="acts" style="margin-top:0">${chips}</div>`;
+  if(sel){
+    const info=(S.fisioCli.info||{})[sel.id]||{};
+    h+=`<div class="card" style="border-left:6px solid ${MODCOR[sel.mod]||'var(--acc)'}"><div class="nm">Ficha · ${esc(sel.mod)}</div><div class="mut">${esc(planResumo(p,sel))}</div>
+    ${sel.ref?`<div class="mut">Referência: ${esc(sel.ref)}</div>`:''}${sel.resp?`<div class="mut">Responsável/cuidador: ${esc(sel.resp)}</div>`:''}
+    ${ROLE!='sec'&&info.diag?`<div class="mut">Encaminhamento/diagnóstico: ${esc(info.diag)}</div>`:''}
+    ${ROLE!='sec'&&info.obj?`<div class="mut">Objetivo: ${esc(info.obj)}</div>`:''}</div>`;
+  }else{
+    h+=`<div class="card"><div class="nm">Ficha · Cadastro principal</div><div class="mut">${esc(p.serv||'Pilates')}${(p.days||[]).length?' · '+p.days.map(d=>DIAS[d]).join(', '):''}${p.time?' · '+esc(p.time):''}</div></div>`;
+  }
+  const daFicha=x=>fichaSel=='legado'?!x.plan:x.plan==fichaSel;
+  const avs=S.avl.filter(x=>x.p==p.id&&daFicha(x)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+  h+='<h2>Avaliações desta ficha</h2>';
+  if(ROLE!='sec')h+=`<div class="acts"><button class="btn pri" data-a="fichanewav" data-id="${p.id}">+ Nova avaliação nesta ficha</button></div>`;
+  h+=avs.length?avs.map(x=>`<div class="card row" data-a="avopen" data-id="${x.id}" style="cursor:pointer"><div><div class="nm">Avaliação · ${fmt(x.d)}</div><div class="mut">${x.done?'Concluída':'Em andamento · etapa '+(x.step||1)+' de 6'}</div></div><span class="tag">${x.done?'Ver':'Continuar'}</span></div>`).join(''):'<div class="empty">Nenhuma avaliação nesta ficha ainda.</div>';
+  const evos=S.evo.filter(x=>x.p==p.id&&x.done&&daFicha(x)).sort((a,b)=>b.data.data.localeCompare(a.data.data)||b.id-a.id);
+  h+='<h2>Evoluções desta ficha</h2>';
+  if(ROLE!='sec')h+=`<div class="acts"><button class="btn pri" data-a="fichaevo" data-id="${p.id}">+ Nova evolução nesta ficha</button></div>`;
+  h+=evos.length?evos.map(x=>`<div class="card" data-a="evopen" data-id="${x.id}" style="cursor:pointer"><div class="nm">${fmt(x.data.data)}${x.data.modalidade?' · '+esc(x.data.modalidade):''}</div><div class="mut">${esc((x.data.at||[]).join(', '))}</div><div class="mut">${x.data.dor=='Sim'?'Teve dor'+(x.data.dorL?' · '+esc(x.data.dorL):'')+' · '+(x.data.dorI||0)+'/10':'Sem dor'}</div></div>`).join(''):'<div class="empty">Nenhuma evolução nesta ficha ainda.</div>';
+  if(ROLE!='sec'){
+    const esc2=S.fisioCli.escalas.filter(x=>x.p==p.id&&daFicha(x)).sort((a,b)=>b.d.localeCompare(a.d));
+    if(esc2.length)h+='<h2>Escalas e testes desta ficha</h2>'+esc2.map(x=>`<div class="card"><div class="nm">${esc(x.tipo)}: ${esc(x.valor)}</div><div class="mut">${fmt(x.d)}${x.obs?' · '+esc(x.obs):''}</div></div>`).join('');
+    const altas=S.fisioCli.altas.filter(x=>x.p==p.id&&daFicha(x));
+    if(altas.length)h+='<h2>Alta desta ficha</h2>'+altas.map(x=>`<div class="card"><div class="nm">Alta em ${fmt(x.d)}</div><div class="mut">${esc(x.motivo)} · Retorno: ${esc(x.retorno)}</div></div>`).join('');
+  }
+  return h;
+}
+const _detalhe10=detalhe;
+detalhe=function(p){
+  if(ptab=='ficha')return `<button class="btn" data-a="pmenu">Voltar</button><h1 style="margin-top:14px">Ficha por local/modalidade</h1><p class="sub" style="text-transform:none">${esc(p.name)}</p>`+fichaTab(p);
+  let h=_detalhe10(p);
+  if(!ptab)h=h.replace('<b>Atendimentos e planos</b>','<b>Atendimentos e fichas por local</b>');
+  return h;
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a=='modfilter'){listaMod=id;render();return}
+  if(a=='fichasel'){fichaSel=id=='legado'?'legado':+id;render();return}
+  if(a=='fichaplan'){fichaSel=+id;ptab='ficha';render();return}
+  if(a=='fichalegado'){fichaSel='legado';ptab='ficha';render();return}
+  if(a=='fichanewav'){const p=P(id);if(!p)return;
+    const n={id:Date.now(),p:p.id,d:TODAY,step:1,done:false,data:avPre(p)};
+    if(fichaSel&&fichaSel!='legado')n.plan=fichaSel;
+    S.avl.push(n);cav=n.id;ptab='aval';save();render();return}
+  if(a=='fichaevo'){const p=P(id);if(!p)return;
+    pendingPlan=(fichaSel&&fichaSel!='legado')?fichaSel:null;
+    ptab='pront';newEvo(p.id,false);render();return}
+});
+
+
+// ===== v11: ficha de avaliação própria da Fisio (base enxuta + blocos por caso) =====
+function isFisioAv(a){
+  const x=a&&a.plan?planoById(a.plan):null;
+  if(x)return x.mod!='Pilates no studio';
+  const p=a?P(a.p):null;return !!(p&&p.serv=='Fisioterapia');
+}
+function ff(k,l,o){return[{k,l,ty:'m',o},{k:k+'D',l:'Descreva o outro',ty:'a',w:D=>(D[k]||[]).some(v=>/^outr[oa]$/i.test(v))}]}
+function fs(k,l,o){return[{k,l,ty:'s',o},{k:k+'D',l:'Descreva o outro',ty:'a',w:D=>/^outr[oa]$/i.test(D[k]||'')}]}
+const MRC_MMSS=['Flexão do ombro','Abdução do ombro','Flexão do cotovelo','Extensão do cotovelo','Flexão do punho','Extensão do punho'];
+const MRC_MMII=['Flexão do quadril','Extensão do quadril','Flexão do joelho','Extensão do joelho','Dorsiflexão do pé','Flexão plantar do pé'];
+function mrcKey(parte,i,lado){return 'mrc'+parte+i+lado}
+function mrcSoma(D,parte){let t=0,n=0;for(let i=0;i<6;i++)['D','E'].forEach(l=>{const v=D[mrcKey(parte,i,l)];if(v!==undefined&&v!==''&&!isNaN(+v)){t+=Math.max(0,Math.min(5,+v));n++}});return{t,n}}
+function mrcTotal(D){const a=mrcSoma(D,'S'),b=mrcSoma(D,'I');return{mmss:a,mmii:b,t:a.t+b.t,n:a.n+b.n}}
+function mrcCel(D,k){
+  return `<div style="display:flex;gap:2px;justify-content:center">${[0,1,2,3,4,5].map(v=>`<button type="button" data-a="mrccel" data-k="${k}" data-v="${v}" style="flex:1;min-width:0;height:30px;padding:0;font-size:13px;border-radius:8px;border:1px solid var(--line,#d8c9b8);font-weight:700;${+D[k]===v&&D[k]!==undefined&&D[k]!==''?'background:var(--acc);color:var(--accT)':'background:transparent'}">${v}</button>`).join('')}</div>`;
+}
+function mrcBloco(D,titulo,parte,items){
+  return `<div style="margin:8px 0"><table style="width:100%;border-collapse:collapse;table-layout:fixed">
+  <tr><th style="width:32%;text-align:left;padding:8px 6px;font-size:14px;background:#e8d5c4;border:1px solid var(--line,#d8c9b8)">${titulo}</th><th style="padding:8px;background:#e8d5c4;border:1px solid var(--line,#d8c9b8)">Dir.</th><th style="padding:8px;background:#e8d5c4;border:1px solid var(--line,#d8c9b8)">Esq.</th></tr>
+  ${items.map((nome,i)=>`<tr><td style="padding:8px 6px;font-size:13px;border:1px solid var(--line,#d8c9b8)">${nome}</td><td style="padding:3px 2px;border:1px solid var(--line,#d8c9b8)">${mrcCel(D,mrcKey(parte,i,'D'))}</td><td style="padding:3px 2px;border:1px solid var(--line,#d8c9b8)">${mrcCel(D,mrcKey(parte,i,'E'))}</td></tr>`).join('')}
+  </table></div>`;
+}
+function mrcTable(a){
+  const D=a.data,m=mrcTotal(D);
+  return `<label>Escala de Força Muscular – MRC (0 a 5)</label>
+  ${mrcBloco(D,'Membros Superiores','S',MRC_MMSS)}
+  ${mrcBloco(D,'Membros Inferiores','I',MRC_MMII)}
+  <div class="card"><b>Soma MRC: ${m.t}/120</b><div class="mut">Membros superiores: ${m.mmss.t}/60 · Membros inferiores: ${m.mmii.t}/60 · ${m.n} de 24 itens avaliados. Toque no número de cada lado; a soma atualiza na hora.</div></div>`;
+}
+function mrcPrint(D){
+  const bloco=(titulo,parte,items)=>`<table><tr><td class="k">${titulo}</td><td><b>Dir.</b></td><td><b>Esq.</b></td></tr>${items.map((nome,i)=>`<tr><td>${nome}</td><td>${D[mrcKey(parte,i,'D')]??'—'}</td><td>${D[mrcKey(parte,i,'E')]??'—'}</td></tr>`).join('')}</table>`;
+  const m=mrcTotal(D);
+  return bloco('Membros Superiores','S',MRC_MMSS)+bloco('Membros Inferiores','I',MRC_MMII)+`<table><tr><td class="k">Soma MRC</td><td>${m.t}/120 (MMSS ${m.mmss.t}/60 · MMII ${m.mmii.t}/60 · ${m.n} de 24 itens)</td></tr></table>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a="mrccel"]'):null;if(!b)return;
+  const x=curAv();if(!x)return;
+  x.data[b.dataset.k]=+b.dataset.v;save();render();
+});
+function secFisio(a){
+  const D=a.data||{},blocos=D.blocos||[];
+  const x=a.plan?planoById(a.plan):null;
+  const domiciliar=x&&x.mod=='Fisio domiciliar';
+  const exame=[
+    ...ff('inspecao','Inspeção/postura',['Sem alterações','Alteração postural','Edema','Hematoma','Deformidade','Assimetria','Outro']),
+    ...ff('mobilidade','Mobilidade articular',['Preservada','Reduzida','Ausente','Dor ao movimento']),
+    {ty:'mrctab'},
+    ...fs('equilibrio','Equilíbrio',['Preservado','Alterado','Não avaliado']),
+    ...fs('marcha','Marcha/deambulação',['Independente','Com dispositivo de auxílio','Com auxílio de terceiros','Não deambula','Não avaliado']),
+    {k:'blocos',l:'Blocos do caso (selecione um ou mais)',ty:'m',o:['Ortopedia','Idoso/Neurofuncional','Pós-operatório']},
+    {k:'blocosD',l:'Descrição (se necessário)',ty:'a'}];
+  if(blocos.includes('Ortopedia'))exame.push(
+    ...ff('ortoSeg','Ortopedia · Segmento/articulação acometida',['Coluna cervical','Coluna torácica','Coluna lombar','Ombro','Cotovelo','Punho/mão','Quadril','Joelho','Tornozelo/pé','Outro']),
+    ...fs('ortoLado','Ortopedia · Lado acometido',['Direito','Esquerdo','Bilateral','Não se aplica']),
+    ...ff('ortoOrigem','Ortopedia · Mecanismo/origem',['Trauma','Esforço repetitivo','Degenerativo','Pós-cirúrgico','Sem causa definida','Outro']),
+    ...ff('ortoSinais','Ortopedia · Sinais e sintomas associados',['Edema','Rigidez','Instabilidade','Falseio','Crepitação','Dormência/formigamento','Fraqueza','Nenhum']),
+    ...ff('ortoAdm','Ortopedia · Amplitude de movimento',['Preservada','Reduzida','Ausente','Dor ao movimento','Goniometria registrada na descrição']),
+    ...ff('ortoForca','Ortopedia · Força muscular (grau)',['Grau 5','Grau 4','Grau 3','Grau 2','Grau 1','Grau 0']),
+    {k:'ortoTestes',l:'Ortopedia · Testes especiais realizados',ty:'a'},
+    ...fs('ortoDescarga','Ortopedia · Descarga de peso',['Total','Parcial','Conforme tolerância','Sem descarga','Não se aplica']),
+    ...ff('ortoExames','Ortopedia · Exames de imagem',['Não apresentou','Raio-X','Ressonância magnética','Tomografia','Ultrassom','Laudo/encaminhamento','Solicitados']));
+  if(blocos.includes('Idoso/Neurofuncional'))exame.push(
+    ...ff('neuroDiag','Idoso/Neuro · Diagnóstico/condição',['AVC','Parkinson','Alzheimer/demência','Neuropatia','Esclerose múltipla','Lesão medular','Fraqueza generalizada','Outro']),
+    {k:'neuroTempo',l:'Idoso/Neuro · Tempo de evolução',ty:'x'},
+    ...ff('neuroTransf','Idoso/Neuro · Mobilidade e transferências',['Independente','Com supervisão','Com auxílio de uma pessoa','Dependente','Transferência leito-cadeira','Transferência cadeira-banho']),
+    ...ff('neuroDeamb','Idoso/Neuro · Deambulação',['Independente','Com dispositivo de auxílio','Com auxílio de terceiros','Não deambula']),
+    ...ff('neuroEquil','Idoso/Neuro · Equilíbrio e risco de quedas',['Sem quedas','Quedas anteriores','Medo de cair','Equilíbrio estático alterado','Equilíbrio dinâmico alterado']),
+    ...ff('neuroAvd','Idoso/Neuro · Atividades de vida diária',['Independente','Parcialmente dependente','Dependente','Alimentação','Banho','Vestuário','Higiene','Continência']),
+    ...ff('neuroTonus','Idoso/Neuro · Tônus, força e sensibilidade',['Tônus preservado','Hipotonia','Hipertonia/espasticidade','Força reduzida','Alteração sensitiva']),
+    ...ff('neuroCogn','Idoso/Neuro · Cognição e comunicação',['Orientado(a)','Confuso(a)','Alteração de memória','Compreensão preservada','Expressão da fala alterada']),
+    {k:'neuroEscalas',l:'Idoso/Neuro · Escalas funcionais e resultados (Barthel, Berg, TUG, sentar e levantar)',ty:'a'},
+    ...ff('neuroCuidador','Idoso/Neuro · Cuidador e rede de apoio',['Sem cuidador','Familiar','Cuidador contratado','Rede de apoio presente']));
+  if(blocos.includes('Pós-operatório'))exame.push(
+    ...ff('posProc','Pós-operatório · Procedimento cirúrgico',['Artroplastia de quadril','Artroplastia de joelho','Osteossíntese','Ligamentoplastia','Meniscectomia','Cirurgia de coluna','Cirurgia de ombro','Outro']),
+    {k:'posData',l:'Pós-operatório · Data da cirurgia',ty:'d'},
+    {k:'posMedico',l:'Pós-operatório · Médico responsável',ty:'x'},
+    ...ff('posRestricoes','Pós-operatório · Restrições e orientações médicas',['Sem descarga de peso','Descarga parcial','Descarga conforme tolerância','Amplitude limitada','Movimentos a evitar','Órtese/imobilizador','Sem restrições']),
+    ...ff('posFerida','Pós-operatório · Ferida operatória/cicatrização',['Boa evolução','Secreção','Sinais flogísticos','Curativo presente','Não avaliado']),
+    ...ff('posEdema','Pós-operatório · Edema e dor',['Sem edema','Edema presente','Dor controlada','Dor intensa','Perimetria registrada na descrição']),
+    ...ff('posMobilidade','Pós-operatório · Mobilidade atual',['Independente','Com dispositivo de auxílio','Com auxílio de terceiros','Restrito ao leito']),
+    ...ff('posComplic','Pós-operatório · Complicações/intercorrências',['Nenhuma','Febre','Suspeita de trombose','Infecção','Deiscência','Outra']),
+    {k:'posRetorno',l:'Pós-operatório · Retorno médico programado',ty:'x'});
+  if(domiciliar)exame.push(
+    ...ff('domCuidador','Domiciliar · Responsável/cuidador presente',['Familiar presente','Cuidador presente','Sem acompanhante','Contato de emergência registrado']),
+    ...ff('domLocal','Domiciliar · Local e condições para o atendimento',['Espaço adequado','Cama adequada','Cadeira adequada','Espaço limitado']),
+    ...ff('domMateriais','Domiciliar · Materiais disponíveis',['Faixa elástica','Bola','Pesos','Bicicleta ergométrica','Nenhum','Outro']),
+    {k:'domOrientacoes',l:'Domiciliar · Orientações ao paciente e à família',ty:'a'});
+  return [
+   {t:'Encaminhamento, queixa e dor',f:[
+     ...ff('encaminhamento','Encaminhamento',['Médico','Demanda espontânea','Indicação','Outro']),
+     {k:'diagMedico',l:'Diagnóstico médico informado',ty:'x'},
+     ...ff('queixaF','Queixa principal',['Dor','Rigidez/limitação de movimento','Fraqueza muscular','Alteração de equilíbrio','Dificuldade para deambular','Pós-operatório','Reabilitação funcional','Outro']),
+     {k:'queixaTempo',l:'Desde quando?',ty:'x'},
+     ...ff('fatoresMelhora','Fatores de melhora',['Repouso','Movimento','Medicamento','Calor','Gelo','Outro']),
+     ...ff('fatoresPiora','Fatores de piora',['Esforço','Repouso','Movimento','Posição mantida','Ficar muito tempo em pé','Ficar muito tempo sentado(a)','Caminhar longas distâncias','Subir/descer escadas','Carregar peso','Movimentos repetitivos','Mudança de tempo/frio','Estresse','Outro']),
+     ...ff('pioraPeriodo','Período de maior piora',['Matutino','Vespertino','Noturno','Outro']),
+     {k:'dorIntensidade',l:'Dor no momento da avaliação (intensidade)',ty:'sl'},
+     {k:'dorLocal',l:'Descreva o local da dor',ty:'a',w:D=>+D.dorIntensidade>0},
+     ...ff('dorTipo','Local e tipo da dor',['Localizada','Irradiada','Pontada','Queimação','Formigamento','Peso/cansaço','Outro'])]},
+   {t:'Histórico e funcionalidade',f:[
+     ...ff('doencas','Doenças/condições de saúde',['Hipertensão','Diabetes','Problemas cardíacos','Problemas respiratórios','Osteoporose','Artrose/artrite','Hérnia de disco','Nenhuma','Outra']),
+     ...ff('cirurgias','Cirurgias anteriores',['Nenhuma','Ortopédica','Coluna','Cardíaca','Outra']),
+     {k:'medicamentos',l:'Medicamentos em uso',ty:'a'},
+     ...ff('alergias','Alergias',['Nenhuma conhecida','Medicamentos','Látex','Outra']),
+     ...ff('tratamentosAnt','Tratamentos anteriores para esta queixa',['Nenhum','Fisioterapia','Pilates','Acupuntura','Medicamentos para dor','Outro']),
+     ...ff('examesF','Exames complementares',['Não apresentou','Apresentou','Solicitados','Laudo/encaminhamento']),
+     ...ff('funcionalidade','Funcionalidade hoje',['Deambula independente','Sobe escadas','Banho independente','Veste-se independente','Transferências independentes','Necessita de auxílio','Dependente']),
+     ...ff('dispositivo','Necessita de dispositivo de auxílio à locomoção?',['Nenhum','Bengala','Muleta','Andador','Cadeira de rodas','Órtese','Prótese','Outro'])]},
+   {t:'Exame físico e blocos do caso',pt:1,f:exame},
+   {t:'Plano fisioterapêutico',pt:1,f:[
+     ...ff('diagF','Diagnóstico cinético-funcional',['Dor','Limitação de mobilidade','Fraqueza muscular','Déficit de equilíbrio','Alteração de marcha','Pós-operatório','Limitação funcional','Outro']),
+     ...ff('objF','Objetivos terapêuticos',['Reduzir a dor','Melhorar a mobilidade','Fortalecer a musculatura','Melhorar equilíbrio','Melhorar a marcha','Recuperar funcionalidade','Prevenir quedas','Outro']),
+     ...ff('condutaF','Conduta inicial',['Terapia manual','Cinesioterapia','Fortalecimento progressivo','Treino de marcha','Treino de transferências','Equilíbrio e coordenação','Eletrotermofototerapia','Exercícios domiciliares orientados','Educação e orientações','Outro']),
+     ...fs('freqF','Frequência semanal',['1x na semana','2x na semana','3x na semana','Conforme evolução']),
+     ...fs('progF','Prognóstico fisioterapêutico',['Favorável','Favorável com ressalvas','Reservado','A definir após reavaliação']),
+     ...fs('reavF','Reavaliação programada',['30 dias','60 dias','90 dias','Ao fim do pacote','Sem prazo definido']),
+     ...fs('qtdF','Quantitativo provável de atendimentos',['Até 10 atendimentos','11 a 20 atendimentos','21 a 30 atendimentos','Mais de 30 atendimentos','Contínuo, sem quantitativo fechado'])]},
+   SEC[5]];
+}
+const _avForm=avForm;
+avForm=function(a){
+  if(!isFisioAv(a))return _avForm(a);
+  avFill(a);SIGD=a.d;
+  const secs=secFisio(a),N=secs.length,st0=Math.min(a.step||1,N),s=secs[st0-1];
+  const SH=['Queixa','Histórico','Exame','Plano','Assin.'];
+  const x=a.plan?planoById(a.plan):null;
+  return `<div class="steps">${SH.map((n,i)=>`<button class="${i+1==st0?'on':''}" data-a="avgo" data-id="${i+1}"><b>${i+1}</b><span>${n}</span></button>`).join('')}</div>
+  <p class="mut">LF — Avaliação Fisioterapêutica${x?' · '+esc(x.mod):''}</p>
+  <h2 style="margin-top:8px">${st0}. ${s.t}${s.pt?' <span class="tag" style="font-family:system-ui;font-size:12px">somente fisioterapeuta</span>':''}</h2>`
+  +s.f.filter(f=>!f.w||f.w(a.data)).map(f=>f.ty=='mrctab'?mrcTable(a):fld(a,f)).join('')
+  +(false?(()=>{const m=mrcTotal(a.data);return `<div class="card"><b>Soma MRC: ${m.t}/60</b><div class="mut">${m.n} de 12 grupos avaliados (6 grupos, dos dois lados, 0–5 cada). A soma atualiza ao salvar e reabrir a etapa.</div></div>`})():'')
+  +`<div style="height:90px"></div><div class="sb"><button class="btn" data-a="avprev" ${st0==1?'disabled':''}>‹ Anterior</button><button class="btn" data-a="avsave">Salvar e sair</button>${st0<N?'<button class="btn pri" data-a="avnext">Próximo ›</button>':'<button class="btn pri" data-a="avdone">Concluir</button>'}</div>`;
+};
+const _avDoc=avDoc;
+avDoc=function(a,p){
+  if(!isFisioAv(a))return _avDoc(a,p);
+  SIGD=a.d;const x=a.plan?planoById(a.plan):null;
+  return pgw(p,'LF — Avaliação Fisioterapêutica'+(x?' · '+esc(x.mod):'')+'<br><span style="font-size:13px;font-weight:400">Avaliação de '+fmt(a.d)+'</span>',
+    secFisio(a).map((s,i)=>`<h3>${i+1}. ${s.t}</h3><table>${rowsOf(a.data,s.f)}</table>${i==2?mrcPrint(a.data):''}`).join(''),true);
+};
+
+
+// ===== v12: tela inicial com entradas por modalidade, mantendo as pendências =====
+function homeModsHtml(){
+  fisioInit();
+  const dow=new Date().getDay();
+  const hojePilates=ACT().filter(p=>p.days.includes(dow)).length;
+  const occ=ocorrencias(TODAY);
+  const card=(mod,titulo,sub)=>{
+    const pacientes=S.p.filter(p=>!p.arq&&modsDoPaciente(p).includes(mod)).length;
+    return `<button class="tile" data-a="homemod" data-id="${mod}" style="border-left:6px solid ${MODCOR[mod]||'var(--acc)'}">
+      <span><b>${titulo}</b><span class="mut">${sub} · ${pacientes} paciente(s) ativo(s)</span></span>
+      <span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  };
+  return `<h2>Onde você vai atender?</h2>
+  ${card('Pilates no studio','Pilates no studio',hojePilates+' aula(s) hoje')}
+  ${card('Fisio na clínica','Fisio na clínica',occ.filter(o=>o.x.mod=='Fisio na clínica').length+' atendimento(s) hoje')}
+  ${card('Fisio domiciliar','Fisio domiciliar',occ.filter(o=>o.x.mod=='Fisio domiciliar').length+' atendimento(s) hoje')}
+  <p class="mut">Toque em uma modalidade para ver só os pacientes daquele local. A agenda continua junta, com aviso de conflito entre todos os locais.</p>`;
+}
+const _inicio2=inicio;
+inicio=function(){
+  let h=_inicio2();
+  const g=h.indexOf('class="greet"'),i=g<0?-1:h.indexOf('</p>',g);
+  const cards=homeModsHtml();
+  return i<0?cards+h:h.slice(0,i+4)+cards+h.slice(i+4);
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a="homemod"]'):null;if(!b)return;
+  listaMod=b.dataset.id;tab='pac';sel=null;ptab=null;render();window.scrollTo(0,0);
+});
+
+
+// ===== v13: aba Atender embaixo; tela inicial só com pendências =====
+inicio=function(){return _inicio2()};
+function atenderView(){
+  fisioInit();
+  const dow=new Date().getDay();
+  const pilates=ACT().filter(p=>p.days.includes(dow)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const occ=ocorrencias(TODAY).filter(o=>o.status!='cancelada');
+  const linha=(t,nome,sub)=>`<div class="card row"><div><div class="nm">${esc(t)} · ${esc(nome)}</div><div class="mut">${esc(sub)}</div></div></div>`;
+  return `<h1>Atender</h1><p class="sub">Escolha onde você vai atender. A agenda continua junta, com aviso de conflito entre todos os locais.</p>`
+  +homeModsHtml().replace('<h2>Onde você vai atender?</h2>','')
+  +'<h2>Hoje</h2>'
+  +(pilates.length||occ.length
+    ? pilates.map(p=>linha(p.time||'Sem horário',p.name,'Pilates no studio')).join('')
+      +occ.map(o=>linha(o.t,o.p.name,o.x.mod+' · '+planLocal(o.p,o.x))).join('')
+    : '<div class="empty">Nenhum atendimento hoje.</div>');
+}
+(function(){
+  const nav=document.querySelector('nav');if(!nav||nav.querySelector('[data-id="atender"]'))return;
+  const b=document.createElement('button');
+  b.dataset.a='tab';b.dataset.id='atender';
+  b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Atender';
+  const pac=nav.querySelector('[data-id="pac"]');
+  nav.insertBefore(b,pac);
+})();
+
+
+// ===== v14: aba Mais como menu; Mensagens em página própria com criação =====
+var maisSec=null;
+msgs=function(){
+  const M=S.msg,N={aula:'Lembrete de aula',cob:'Cobrança',aniv:'Aniversário',fer:'Feriado ou ponto facultativo',reaj:'Reajuste anual',espera:'Lista de espera'};
+  M.tpl.forEach(t=>{if(!N[t.t])N[t.t]=t.t});
+  const voltar=`<button class="btn" data-a="maisback">‹ Voltar para Mais</button>`;
+  if(!maisSec){
+    const item=(id,titulo,sub)=>`<button class="tile" data-a="maissec" data-id="${id}"><span><b>${titulo}</b><span class="mut">${sub}</span></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+    return `<h1>Mais</h1>`
+      +item('mensagens','Mensagens do WhatsApp',M.tpl.length+' modelo(s) · toque para ver e criar')
+      +item('pagamentos','Pagamentos','Pix, titular, banco e formas de pagamento')
+      +(ROLE=='sec'?'':item('perfil','Perfil da profissional e do studio','Nome, CREFITO, endereço e assinatura')
+      +item('backup','Cópia de segurança','Gerar e restaurar backup'))
+      +`<button class="tile" data-a="logout"><span><b>Sair do aplicativo</b><span class="mut">${ROLE=='fisio'?'Ludimila Fragnan':'LF studio'}</span></span></button>`;
+  }
+  if(maisSec=='mensagens'){
+    let h=voltar+`<h1 style="margin-top:14px">Mensagens do WhatsApp</h1>
+    <p class="sub" style="text-transform:none">Campos automáticos: {nome} {hora} {valor} {vencimento} {frequencia} {pagamento} {pix} {titular} {banco} {studio}</p>
+    <div class="card"><div class="nm">Criar mensagem nova</div>
+    <label>Nome da mensagem</label><input id="nm-nome" placeholder="Ex.: Confirmação de avaliação">
+    <label>Texto da mensagem</label><textarea id="nm-texto" placeholder="Oi, {nome}! ..."></textarea>
+    <div class="acts"><button class="btn pri" data-a="newmsg">Salvar mensagem nova</button></div></div>`;
+    for(const k in N){
+      const L=M.tpl.filter(t=>t.t==k);if(!L.length)continue;
+      h+=`<h2>${esc(N[k])}</h2>`+L.map(t=>`<div class="card"><textarea data-tid="${t.id}">${esc(t.x)}</textarea>
+      <div class="acts"><button class="btn ${M.act[k]==t.id?'on':''}" data-a="use" data-id="${t.id}" data-k="${esc(k)}">${M.act[k]==t.id?'Em uso':'Usar este'}</button>
+      ${L.length>1?`<button class="btn del" data-a="deltpl" data-id="${t.id}">Excluir</button>`:''}</div></div>`).join('')
+      +`<button class="btn" data-a="addtpl" data-id="${esc(k)}">Novo modelo em ${esc(N[k])}</button>`;
+    }
+    return h;
+  }
+  if(maisSec=='pagamentos')return voltar+`<h1 style="margin-top:14px">Pagamentos</h1><div class="card">
+    <label>Formas de pagamento</label><input id="m-forma" value="${esc(M.forma)}">
+    <label>Chave Pix</label><input id="m-pix" value="${esc(M.pix)}">
+    <label>Titular da conta</label><input id="m-titular" value="${esc(M.titular)}">
+    <label>Banco</label><input id="m-banco" value="${esc(M.banco)}">
+    <label>Nome do seu studio</label><input id="m-studio" value="${esc(M.studio)}">
+    <div class="acts"><button class="btn pri" data-a="savepay">Salvar tudo</button></div></div>`;
+  if(maisSec=='perfil')return voltar+pfcard();
+  if(maisSec=='backup')return voltar+bkp();
+  if(maisSec=='conta')return voltar+acct();
+  return voltar;
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a]'):null;if(!b)return;
+  const a=b.dataset.a;
+  if(a=='maissec'){maisSec=b.dataset.id;render();window.scrollTo(0,0)}
+  else if(a=='maisback'){keep();maisSec=null;render();window.scrollTo(0,0)}
+  else if(a=='newmsg'){
+    const nome=(document.getElementById('nm-nome')||{}).value||'';
+    const texto=(document.getElementById('nm-texto')||{}).value||'';
+    if(!nome.trim()||!texto.trim()){alert('Preencha o nome e o texto da mensagem.');return}
+    const id=Date.now();
+    S.msg.tpl.push({id,t:nome.trim(),x:texto.trim()});
+    S.msg.act[nome.trim()]=id;save();render();
+  }
+  else if(a=='tab'&&b.dataset.id=='msg'){maisSec=null}
+});
 
 if(window.claude&&window.claude.use){ROLE='fisio';render();loadDb()}else fbBoot();
 </script>
