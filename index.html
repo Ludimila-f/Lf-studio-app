@@ -2183,6 +2183,544 @@ inicio=function(){
   return h+`<button class="fab" data-a="fab" data-id="menu" aria-label="Ações rápidas">+</button>`+sh;
 };
 
+
+// ===== v21: clínica Fisio — tipo de avaliação, evolução própria, sinais vitais, termos =====
+const TIPOS_AV=['Ortopedia','Idoso','Neurofuncional','Pós-operatório','Pediatria','Saúde da mulher','Cardiorrespiratória','Esportiva'];
+function blocosAv(D){
+  let b=[...(D.blocos||[])];
+  if(b.includes('Idoso/Neurofuncional')){b=b.filter(x=>x!='Idoso/Neurofuncional');['Idoso','Neurofuncional'].forEach(x=>{if(!b.includes(x))b.push(x)})}
+  return b;
+}
+const _fld21=fld;
+fld=function(a,f){
+  if(f.ty=='h')return `<h3 style="margin:20px 0 2px">${f.l}</h3>`;
+  if(f.ty=='vt')return `<label>${f.l}</label><input type="text" inputmode="decimal" data-fi="${f.k}" value="${esc(a.data[f.k]||'')}" placeholder="${f.ph||''}">`;
+  return _fld21(a,f);
+};
+const _pv21=pv;
+pv=function(D,f){
+  if(f.ty=='h'||f.ty=='mrctab')return null;
+  if(f.ty=='vt'&&!(D[f.k]||'').toString().trim())return null;
+  return _pv21(D,f);
+};
+function vitaisFields(){return[
+  {ty:'h',l:'Sinais vitais (quando aferidos)'},
+  {k:'svPA',l:'Pressão arterial — PA (mmHg)',ty:'vt',ph:'Ex.: 120/80'},
+  {k:'svFC',l:'Frequência cardíaca — FC (bpm)',ty:'vt',ph:'Ex.: 72'},
+  {k:'svFR',l:'Frequência respiratória — FR (irpm)',ty:'vt',ph:'Ex.: 16'},
+  {k:'svSpO2',l:'Saturação de oxigênio — SpO₂ (%)',ty:'vt',ph:'Ex.: 98'}];}
+mrcTable=function(a){
+  const D=a.data,m=mrcTotal(D);
+  return `<label>Escala de Força Muscular – MRC (0 a 5)</label>
+  ${mrcBloco(D,'Membros Superiores','S',MRC_MMSS)}
+  ${mrcBloco(D,'Membros Inferiores','I',MRC_MMII)}
+  <div class="card" id="mrc-total"><b>Soma MRC: ${m.t}/120</b><div class="mut">Membros superiores: ${m.mmss.t}/60 · Membros inferiores: ${m.mmii.t}/60 · ${m.n} de 24 itens avaliados. Toque no número de cada lado; a soma atualiza na hora, sem a tela voltar para cima.</div></div>`;
+};
+secFisio=function(a){
+  const D=a.data||{},blocos=blocosAv(D);
+  const x=a.plan?planoById(a.plan):null;
+  const domiciliar=x&&x.mod=='Fisio domiciliar';
+  const exame=[
+    ...vitaisFields(),
+    {ty:'h',l:'Exame físico geral'},
+    ...ff('inspecao','Inspeção/postura',['Sem alterações','Alteração postural','Edema','Hematoma','Deformidade','Assimetria','Outro']),
+    ...ff('mobilidade','Mobilidade articular',['Preservada','Reduzida','Ausente','Dor ao movimento']),
+    {ty:'mrctab'},
+    ...ff('transferencias','Transferências',['Independente','Com supervisão','Com auxílio de uma pessoa','Dependente','Leito-cadeira','Cadeira-banho']),
+    ...fs('equilibrio','Equilíbrio',['Preservado','Alterado','Não avaliado']),
+    ...fs('marcha','Marcha/deambulação',['Independente','Com dispositivo de auxílio','Com auxílio de terceiros','Não deambula','Não avaliado'])];
+  if(blocos.includes('Ortopedia'))exame.push(
+    {ty:'h',l:'Ortopedia'},
+    ...ff('ortoSeg','Segmento/articulação acometida',['Coluna cervical','Coluna torácica','Coluna lombar','Ombro','Cotovelo','Punho/mão','Quadril','Joelho','Tornozelo/pé','Outro']),
+    ...fs('ortoLado','Lado acometido',['Direito','Esquerdo','Bilateral','Não se aplica']),
+    ...ff('ortoOrigem','Mecanismo/origem',['Trauma','Esforço repetitivo','Degenerativo','Pós-cirúrgico','Sem causa definida','Outro']),
+    ...ff('ortoSinais','Sinais e sintomas associados',['Edema','Rigidez','Instabilidade','Falseio','Crepitação','Dormência/formigamento','Fraqueza','Nenhum']),
+    ...ff('ortoAdm','Amplitude de movimento',['Preservada','Reduzida','Ausente','Dor ao movimento','Goniometria registrada na descrição']),
+    {k:'ortoTestes',l:'Testes especiais realizados',ty:'a'},
+    ...fs('ortoDescarga','Descarga de peso',['Total','Parcial','Conforme tolerância','Sem descarga','Não se aplica']),
+    ...ff('ortoExames','Exames de imagem',['Não apresentou','Raio-X','Ressonância magnética','Tomografia','Ultrassom','Laudo/encaminhamento','Solicitados']));
+  if(blocos.includes('Idoso'))exame.push(
+    {ty:'h',l:'Idoso'},
+    ...ff('idosoQuedas','Quedas e risco de quedas',['Sem quedas','Quedas anteriores','Medo de cair','Queda com lesão','Outro']),
+    ...ff('idosoAvd','Atividades de vida diária',['Independente','Parcialmente dependente','Dependente','Alimentação','Banho','Vestuário','Higiene','Continência']),
+    ...ff('idosoCogn','Cognição',['Orientado(a)','Alteração de memória','Confuso(a)','Não avaliado','Outro']),
+    {k:'idosoEscalas',l:'Escalas funcionais e resultados (Barthel, Berg, TUG, sentar e levantar)',ty:'a'},
+    ...ff('idosoCuidador','Cuidador e rede de apoio',['Sem cuidador','Familiar','Cuidador contratado','Rede de apoio presente']));
+  if(blocos.includes('Neurofuncional'))exame.push(
+    {ty:'h',l:'Neurofuncional'},
+    ...ff('neuroDiag','Diagnóstico/condição neurológica',['AVC','Parkinson','Alzheimer/demência','Neuropatia','Esclerose múltipla','Lesão medular','Fraqueza generalizada','Outro']),
+    {k:'neuroTempo',l:'Tempo de evolução',ty:'x'},
+    ...ff('neuroTonus','Tônus e sensibilidade',['Tônus preservado','Hipotonia','Hipertonia/espasticidade','Alteração sensitiva','Outro']),
+    ...ff('neuroCoord','Coordenação',['Preservada','Alterada','Não avaliado','Outro']),
+    ...ff('neuroCogn','Cognição e comunicação',['Orientado(a)','Confuso(a)','Alteração de memória','Compreensão preservada','Expressão da fala alterada']),
+    {k:'neuroEscalas',l:'Escalas funcionais e resultados (Barthel, Berg, TUG, sentar e levantar)',ty:'a'},
+    ...ff('neuroCuidador','Cuidador e rede de apoio',['Sem cuidador','Familiar','Cuidador contratado','Rede de apoio presente']));
+  if(blocos.includes('Pós-operatório'))exame.push(
+    {ty:'h',l:'Pós-operatório'},
+    ...ff('posProc','Procedimento cirúrgico',['Artroplastia de quadril','Artroplastia de joelho','Osteossíntese','Ligamentoplastia','Meniscectomia','Cirurgia de coluna','Cirurgia de ombro','Outro']),
+    {k:'posData',l:'Data da cirurgia',ty:'d'},
+    {k:'posMedico',l:'Médico responsável',ty:'x'},
+    ...ff('posRestricoes','Restrições e orientações médicas',['Sem descarga de peso','Descarga parcial','Descarga conforme tolerância','Amplitude limitada','Movimentos a evitar','Órtese/imobilizador','Sem restrições']),
+    ...ff('posFerida','Ferida operatória/cicatrização',['Boa evolução','Secreção','Sinais flogísticos','Curativo presente','Não avaliado']),
+    ...ff('posEdema','Edema',['Sem edema','Edema presente','Perimetria registrada na descrição']),
+    ...ff('posComplic','Complicações/intercorrências',['Nenhuma','Febre','Suspeita de trombose','Infecção','Deiscência','Outra']),
+    {k:'posRetorno',l:'Retorno médico programado',ty:'x'});
+  if(blocos.includes('Pediatria'))exame.push(
+    {ty:'h',l:'Pediatria'},
+    {k:'pedIdade',l:'Idade / idade corrigida, se aplicável',ty:'x'},
+    ...ff('pedDesenv','Desenvolvimento motor e marcos',['Dentro do esperado','Atraso motor','Assimetria','Não rola','Não senta','Não engatinha','Não deambula','Outro']),
+    ...ff('pedTonus','Tônus e postura',['Tônus preservado','Hipotonia','Hipertonia/espasticidade','Alteração postural','Outro']),
+    ...ff('pedParticipa','Participação, brincar e escola',['Participa bem','Dificuldade para brincar','Dificuldade na escola','Necessita de auxílio','Outro']),
+    ...ff('pedCuidador','Responsável/cuidador',['Mãe','Pai','Familiar','Cuidador','Outro']),
+    {k:'pedOrientacoes',l:'Orientações à família',ty:'a'});
+  if(blocos.includes('Saúde da mulher'))exame.push(
+    {ty:'h',l:'Saúde da mulher'},
+    ...ff('smCondicao','Condição principal',['Gestação','Pós-parto','Incontinência urinária','Dor pélvica','Prolapso','Diástase abdominal','Outro']),
+    {k:'smTempo',l:'Tempo de evolução / idade gestacional ou tempo de pós-parto',ty:'x'},
+    ...ff('smAssoalho','Assoalho pélvico',['Sem alterações','Fraqueza','Hiperatividade','Dor à palpação','Não avaliado','Outro']),
+    ...ff('smSintomas','Sintomas associados',['Perda urinária ao esforço','Urgência urinária','Constipação','Sensação de peso pélvico','Dor na relação','Nenhum','Outro']),
+    ...ff('smDiastase','Diástase abdominal',['Ausente','Presente','Não avaliado']),
+    ...ff('smRetorno','Retorno às atividades',['Atividades diárias','Trabalho','Exercício físico','Corrida/impacto','Outro']));
+  if(blocos.includes('Cardiorrespiratória'))exame.push(
+    {ty:'h',l:'Cardiorrespiratória'},
+    ...ff('crDiag','Diagnóstico/condição',['DPOC','Asma','Pós-pneumonia','Insuficiência cardíaca','Pós-cirurgia cardíaca','Outro']),
+    ...ff('crDispneia','Dispneia',['Ausente','Aos grandes esforços','Aos médios esforços','Aos pequenos esforços','Em repouso']),
+    ...ff('crTosse','Tosse e secreção',['Sem tosse','Tosse seca','Tosse produtiva','Secreção presente','Outro']),
+    ...ff('crAusculta','Ausculta pulmonar',['Sem alterações','Sibilos','Crepitações','Diminuição do murmúrio','Não avaliado','Outro']),
+    ...ff('crTolerancia','Tolerância ao esforço',['Boa','Reduzida','Fadiga precoce','Dessaturação ao esforço','Outro']),
+    ...ff('crO2','Oxigenoterapia/dispositivo',['Não utiliza','Oxigênio domiciliar','CPAP/BiPAP','Outro']));
+  if(blocos.includes('Esportiva'))exame.push(
+    {ty:'h',l:'Esportiva'},
+    {k:'espModalidade',l:'Modalidade esportiva e nível',ty:'x'},
+    ...ff('espLesao','Lesão/mecanismo',['Entorse','Lesão muscular','Tendinopatia','Sobrecarga','Trauma direto','Pós-cirúrgico','Outro']),
+    {k:'espTestes',l:'Testes funcionais realizados e resultados',ty:'a'},
+    ...ff('espRetorno','Retorno ao esporte',['Sem retorno ainda','Treino adaptado','Treino completo','Competição','Outro']),
+    ...ff('espCarga','Carga atual de treino',['Repouso','Carga leve','Carga moderada','Carga habitual','Outro']));
+  if(domiciliar)exame.push(
+    {ty:'h',l:'Atendimento domiciliar'},
+    ...ff('domCuidador','Responsável/cuidador presente',['Familiar presente','Cuidador presente','Sem acompanhante','Contato de emergência registrado']),
+    ...ff('domLocal','Local e condições para o atendimento',['Espaço adequado','Cama adequada','Cadeira adequada','Espaço limitado']),
+    ...ff('domMateriais','Materiais disponíveis',['Faixa elástica','Bola','Pesos','Bicicleta ergométrica','Nenhum','Outro']),
+    {k:'domOrientacoes',l:'Orientações ao paciente e à família',ty:'a'});
+  return [
+   {t:'Tipo de avaliação',f:[
+     {k:'blocos',l:'Selecione o tipo de avaliação (pode selecionar mais de um)',ty:'m',o:TIPOS_AV},
+     {k:'blocosD',l:'Descrição (se necessário)',ty:'a'}]},
+   {t:'Queixa e dor',f:[
+     ...ff('encaminhamento','Encaminhamento',['Médico','Demanda espontânea','Indicação','Outro']),
+     {k:'diagMedico',l:'Diagnóstico médico informado',ty:'x'},
+     ...ff('queixaF','Queixa principal',['Dor','Rigidez/limitação de movimento','Fraqueza muscular','Alteração de equilíbrio','Dificuldade para deambular','Pós-operatório','Reabilitação funcional','Outro']),
+     {k:'queixaTempo',l:'Desde quando?',ty:'x'},
+     ...ff('fatoresMelhora','Fatores de melhora',['Repouso','Movimento','Medicamento','Calor','Gelo','Outro']),
+     ...ff('fatoresPiora','Fatores de piora',['Esforço','Repouso','Movimento','Posição mantida','Ficar muito tempo em pé','Ficar muito tempo sentado(a)','Caminhar longas distâncias','Subir/descer escadas','Carregar peso','Movimentos repetitivos','Mudança de tempo/frio','Estresse','Outro']),
+     ...ff('pioraPeriodo','Período de maior piora',['Matutino','Vespertino','Noturno','Outro']),
+     {k:'dorIntensidade',l:'Dor no momento da avaliação (intensidade)',ty:'sl'},
+     {k:'dorLocal',l:'Descreva o local da dor',ty:'a',w:D=>+D.dorIntensidade>0},
+     ...ff('dorTipo','Local e tipo da dor',['Localizada','Irradiada','Pontada','Queimação','Formigamento','Peso/cansaço','Outro'])]},
+   {t:'Histórico e funcionalidade',f:[
+     ...ff('doencas','Doenças/condições de saúde',['Hipertensão','Diabetes','Problemas cardíacos','Problemas respiratórios','Osteoporose','Artrose/artrite','Hérnia de disco','Nenhuma','Outra']),
+     ...ff('cirurgias','Cirurgias anteriores',['Nenhuma','Ortopédica','Coluna','Cardíaca','Outra']),
+     {k:'medicamentos',l:'Medicamentos em uso',ty:'a'},
+     ...ff('alergias','Alergias',['Nenhuma conhecida','Medicamentos','Látex','Outra']),
+     ...ff('tratamentosAnt','Tratamentos anteriores para esta queixa',['Nenhum','Fisioterapia','Pilates','Acupuntura','Medicamentos para dor','Outro']),
+     ...ff('examesF','Exames complementares',['Não apresentou','Apresentou','Solicitados','Laudo/encaminhamento']),
+     ...ff('funcionalidade','Funcionalidade hoje',['Deambula independente','Sobe escadas','Banho independente','Veste-se independente','Transferências independentes','Necessita de auxílio','Dependente']),
+     ...ff('dispositivo','Necessita de dispositivo de auxílio à locomoção?',['Nenhum','Bengala','Muleta','Andador','Cadeira de rodas','Órtese','Prótese','Outro'])]},
+   {t:'Exame físico',pt:1,f:exame},
+   {t:'Plano fisioterapêutico',pt:1,f:[
+     ...ff('diagF','Diagnóstico cinético-funcional',['Dor','Limitação de mobilidade','Fraqueza muscular','Déficit de equilíbrio','Alteração de marcha','Pós-operatório','Limitação funcional','Outro']),
+     ...ff('objF','Objetivos terapêuticos',['Reduzir a dor','Melhorar a mobilidade','Fortalecer a musculatura','Melhorar equilíbrio','Melhorar a marcha','Recuperar funcionalidade','Prevenir quedas','Outro']),
+     ...ff('condutaF','Conduta inicial',['Terapia manual','Cinesioterapia','Fortalecimento progressivo','Treino de marcha','Treino de transferências','Equilíbrio e coordenação','Eletrotermofototerapia','Exercícios domiciliares orientados','Educação e orientações','Outro']),
+     ...fs('freqF','Frequência semanal',['1x na semana','2x na semana','3x na semana','Conforme evolução']),
+     ...fs('progF','Prognóstico fisioterapêutico',['Favorável','Favorável com ressalvas','Reservado','A definir após reavaliação']),
+     ...fs('reavF','Reavaliação programada',['30 dias','60 dias','90 dias','Ao fim do pacote','Sem prazo definido']),
+     ...fs('qtdF','Quantitativo provável de atendimentos',['Até 10 atendimentos','11 a 20 atendimentos','21 a 30 atendimentos','Mais de 30 atendimentos','Contínuo, sem quantitativo fechado'])]},
+   SEC[5]];
+};
+const _avForm21=avForm;
+avForm=function(a){
+  if(!isFisioAv(a))return _avForm21(a);
+  avFill(a);SIGD=a.d;
+  const secs=secFisio(a),N=secs.length,st0=Math.min(a.step||1,N),s=secs[st0-1];
+  const SH=['Tipo','Queixa','Histórico','Exame','Plano','Assin.'];
+  const x=a.plan?planoById(a.plan):null;
+  const tipos=blocosAv(a.data);
+  return `<div class="steps">${SH.map((n,i)=>`<button class="${i+1==st0?'on':''}" data-a="avgo" data-id="${i+1}"><b>${i+1}</b><span>${n}</span></button>`).join('')}</div>
+  <p class="mut">LF — Avaliação Fisioterapêutica${x?' · '+esc(x.mod):''}${tipos.length?' · '+esc(tipos.join(' + ')):''}</p>
+  <h2 style="margin-top:8px">${st0}. ${s.t}${s.pt?' <span class="tag" style="font-family:system-ui;font-size:12px">somente fisioterapeuta</span>':''}</h2>`
+  +s.f.filter(f=>!f.w||f.w(a.data)).map(f=>f.ty=='mrctab'?mrcTable(a):fld(a,f)).join('')
+  +`<div style="height:90px"></div><div class="sb"><button class="btn" data-a="avprev" ${st0==1?'disabled':''}>‹ Anterior</button><button class="btn" data-a="avsave">Salvar e sair</button>${st0<N?'<button class="btn pri" data-a="avnext">Próximo ›</button>':'<button class="btn pri" data-a="avdone">Concluir</button>'}</div>`;
+};
+const _avDoc21=avDoc;
+avDoc=function(a,p){
+  if(!isFisioAv(a))return _avDoc21(a,p);
+  SIGD=a.d;const x=a.plan?planoById(a.plan):null,tipos=blocosAv(a.data);
+  return pgw(p,'LF — Avaliação Fisioterapêutica'+(x?' · '+esc(x.mod):'')+(tipos.length?'<br><span style="font-size:13px;font-weight:400">'+esc(tipos.join(' + '))+'</span>':'')+'<br><span style="font-size:13px;font-weight:400">Avaliação de '+fmt(a.d)+'</span>',
+    secFisio(a).map((s,i)=>`<h3>${i+1}. ${s.t}</h3><table>${rowsOf(a.data,s.f)}</table>${s.t=='Exame físico'?mrcPrint(a.data):''}`).join(''),true);
+};
+// Evolução Fisio própria
+function isFisioEvo(a,p){
+  const x=a&&a.plan?planoById(a.plan):null;
+  if(x)return x.mod!='Pilates no studio';
+  if(a&&a.data&&a.data.modalidade)return a.data.modalidade!='Pilates no studio';
+  return !!(p&&p.serv=='Fisioterapia');
+}
+const EVF_FISIO=[
+  {ty:'h',l:'Como chegou'},
+  {k:'dorAntes',l:'Dor antes do atendimento',ty:'sl'},
+  {k:'relatoDia',l:'Relato do dia (se necessário)',ty:'a'},
+  ...vitaisFields(),
+  {ty:'h',l:'Condutas realizadas'},
+  {k:'condutas',l:'Condutas realizadas',ty:'m',o:['Terapia manual','Cinesioterapia','Fortalecimento','Mobilidade','Treino de marcha','Treino de transferências','Equilíbrio e coordenação','Eletrotermofototerapia','Exercícios domiciliares orientados','Outro']},
+  {k:'condutasD',l:'Descreva o outro',ty:'a',w:D=>(D.condutas||[]).includes('Outro')},
+  {ty:'h',l:'Como saiu'},
+  {k:'dorDepois',l:'Dor depois do atendimento',ty:'sl'},
+  {k:'respostaF',l:'Resposta ao atendimento',ty:'m',o:['Boa tolerância','Evolução satisfatória','Sem alterações significativas','Necessitou de adaptação','Fadiga','Desconforto']},
+  {k:'intercorrencia',l:'Houve intercorrência?',ty:'s',o:YN,sub:[{k:'intercorrenciaD',l:'Descreva a intercorrência e a conduta tomada',ty:'a'}]},
+  {k:'orientacoesF',l:'Orientações e próximo passo (se necessário)',ty:'a'}];
+const _evoForm21=evoForm;
+evoForm=function(a,p){
+  if(!isFisioEvo(a,p))return _evoForm21(a,p);
+  SIGD=a.data&&a.data.data||null;
+  const x=a.plan?planoById(a.plan):null;
+  const mod=a.data.modalidade||(x?x.mod:'Fisioterapia'),local=a.data.local||(x?planLocal(p,x):'');
+  return `${a.err?`<p style="color:var(--bad)"><b>${a.err}</b></p>`:''}<p class="mut">LF — Ficha de Evolução Fisioterapêutica · ${esc(mod)}${local?' · '+esc(local):''}</p><div class="card"><b>${esc(p.name)}</b><br><span class="mut">Fisioterapeuta responsável: ${esc(S.prof.nome||'—')} · ${esc(S.prof.crefito||'—')}</span></div>`
+  +[{k:'data',l:'Data da sessão',ty:'d'},...EVF_FISIO].filter(f=>!f.w||f.w(a.data)).map(f=>fld(a,f)).join('')+sig()
+  +`<div style="height:90px"></div><div class="sb"><button class="btn" data-a="evback">${a.done?'Voltar':'Cancelar'}</button><button class="btn pri" data-a="evsave">Salvar evolução</button></div>`;
+};
+const _evoDoc21=evoDoc;
+evoDoc=function(x,p){
+  if(!isFisioEvo(x,p))return _evoDoc21(x,p);
+  SIGD=x.data&&x.data.data||null;
+  const novo=(x.data.condutas||[]).length||x.data.intercorrencia||x.data.dorAntes!==undefined;
+  return pgw(p,'LF — Ficha de Evolução Fisioterapêutica · '+esc(x.data.modalidade||'Fisioterapia'),
+    `<table><tr><td class="k">Paciente</td><td>${esc(p.name)}</td></tr><tr><td class="k">Data da sessão</td><td>${fmt(x.data.data)}</td></tr>${rowsOf(x.data,novo?EVF_FISIO:EVF)}</table>`,true);
+};
+const _newEvo21=newEvo;
+newEvo=function(pid,rep){
+  const n=_newEvo21(pid,rep),p=P(pid);
+  if(rep&&isFisioEvo(n,p)){
+    const L=S.evo.filter(x=>x.p==pid&&x.done&&x.id!=n.id&&isFisioEvo(x,p)).sort((a,b)=>b.data.data.localeCompare(a.data.data)||b.id-a.id);
+    if(L[0]&&(L[0].data.condutas||[]).length){n.data.condutas=[...L[0].data.condutas];n.data.condutasD=L[0].data.condutasD||'';save()}
+  }
+  return n;
+};
+// MRC sem redesenhar a tela + salvar evolução Fisio com validação própria
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a]'):null;if(!b)return;
+  if(b.dataset.a=='mrccel'){
+    e.stopPropagation();e.preventDefault();
+    const x=curAv();if(!x)return;
+    x.data[b.dataset.k]=+b.dataset.v;save();
+    document.querySelectorAll('[data-a="mrccel"][data-k="'+b.dataset.k+'"]').forEach(el=>{
+      const on=+el.dataset.v===+b.dataset.v;
+      el.style.background=on?'var(--acc)':'transparent';el.style.color=on?'var(--accT)':'';
+    });
+    const t=document.getElementById('mrc-total');
+    if(t){const m=mrcTotal(x.data);t.innerHTML=`<b>Soma MRC: ${m.t}/120</b><div class="mut">Membros superiores: ${m.mmss.t}/60 · Membros inferiores: ${m.mmii.t}/60 · ${m.n} de 24 itens avaliados. Toque no número de cada lado; a soma atualiza na hora, sem a tela voltar para cima.</div>`}
+    return;
+  }
+  if(b.dataset.a=='evsave'){
+    const x=curAv();if(!x)return;const p=P(x.p);
+    if(!isFisioEvo(x,p))return;
+    e.stopPropagation();e.preventDefault();
+    const D=x.data;let m='';
+    if(!(D.condutas||[]).length)m='Marque ao menos uma conduta realizada.';
+    else if(!D.intercorrencia)m='Informe se houve intercorrência.';
+    else if(D.intercorrencia=='Sim'&&!(D.intercorrenciaD||'').trim())m='Descreva a intercorrência.';
+    if(m){x.err=m;save();const y=window.scrollY;render();window.scrollTo(0,y);return}
+    delete x.err;x.done=true;
+    D.at=[...D.condutas];D.dor=+D.dorDepois>0?'Sim':'Não';D.dorI=+D.dorDepois||0;
+    D.resp=[...(D.respostaF||[])];if(D.intercorrencia=='Sim')D.resp.push('Apresentou intercorrência');
+    D.obsI=D.intercorrenciaD||'';D.obs=D.orientacoesF||'';
+    cav=null;save();render();
+  }
+},true);
+// Termos conforme os serviços reais do paciente
+function servicosPaciente(p){
+  fisioInit();const out=[];
+  if(p.serv||+p.fee>0||(p.days||[]).length)out.push({
+    nome:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio',
+    detalhe:[p.freq,(p.days||[]).map(i=>DIAS[i]).join(', '),p.time].filter(Boolean).join(' · '),
+    cobranca:'Mensalidade',valor:+p.fee>0?MOP(p):'',venc:p.due?'dia '+p.due:'',pag:p.pag||''});
+  planosAtivos(p).forEach(x=>out.push({
+    nome:x.mod,
+    detalhe:[(x.days||[]).map(i=>DIAS[i]).join(', '),x.time,(x.mod=='Pilates no studio'?45:50)+' min',planLocal(p,x)].filter(Boolean).join(' · '),
+    cobranca:x.charge=='Sessão avulsa'?'Por atendimento':(x.charge||''),
+    valor:+x.fee>0?NUMF(x.fee,x.cur||'BRL')+(x.charge=='Mensalidade'?'/mês':x.charge=='Pacote de sessões'?' pelo pacote de '+(x.pkgQtd||x.pkgTotal||'')+' sessões':'/atendimento'):'',
+    venc:x.due?'dia '+x.due:'',pag:x.pag||''}));
+  return out;
+}
+const _missing21=missing;
+missing=function(p,k){
+  let m=_missing21(p,k),sv=servicosPaciente(p);
+  if(k=='atend'&&sv.length)m=m.filter(x=>x!='serviço');
+  if(k=='contrato'&&sv.length){
+    m=m.filter(x=>!['serviço','frequência','valor mensal','forma de pagamento'].includes(x));
+    if(!sv.some(x=>x.valor))m.push('valor do serviço');
+    if(!sv.some(x=>x.pag))m.push('forma de pagamento');
+  }
+  return m;
+};
+const _docBody21=docBody;
+docBody=function(p,k){
+  const x=dd(p),resp=!!p.rnome,sv=servicosPaciente(p);
+  const temPilates=sv.some(s=>s.nome.includes('Pilates'));
+  const temFisio=sv.some(s=>s.nome.includes('Fisio'));
+  const temDom=sv.some(s=>s.nome=='Fisio domiciliar');
+  if(k=='aviso'||k=='imagem')return _docBody21(p,k).replace(/lembretes de aula/g,'lembretes de atendimento');
+  if(k=='atend'){
+    const lista=sv.length?sv.map(s=>s.nome).join(', '):'atendimento fisioterapêutico';
+    return `<h3>1. IDENTIFICAÇÃO DO PACIENTE</h3><p>Nome completo: ${x.n}<br>CPF: ${x.cpf} · Data de nascimento: ${x.nasc}<br>Responsável legal, quando aplicável: ${resp?'Nome: '+bl(p.rnome)+' · CPF: '+bl(p.rcpf)+' · Parentesco: '+bl(p.rpar):'Não se aplica'}</p>
+    <h3>2. IDENTIFICAÇÃO PROFISSIONAL</h3><p>Fisioterapeuta: ${x.pn}<br>Registro profissional: ${x.cr}</p>
+    <h3>3. CONSENTIMENTO PARA O ATENDIMENTO</h3>
+    <p>Declaro que recebi informações sobre a avaliação e a proposta de atendimento — <b>${esc(lista)}</b> — incluindo seus objetivos, benefícios esperados, procedimentos e recursos que poderão ser utilizados, conforme minhas necessidades individuais.</p>
+    ${temFisio?'<p>Estou ciente de que o tratamento fisioterapêutico poderá envolver exercícios terapêuticos, técnicas manuais, recursos de eletrotermofototerapia e orientações domiciliares, de acordo com a indicação profissional.</p>':''}
+    ${temPilates?'<p>Estou ciente de que a atividade de Pilates poderá envolver exercícios no solo e em aparelhos, sob orientação fisioterapêutica, de acordo com a indicação profissional.</p>':''}
+    ${temDom?'<p>No atendimento domiciliar, comprometo-me a manter o local acessível e seguro para a realização dos exercícios e, quando necessário, a presença de um responsável ou cuidador durante o atendimento.</p>':''}
+    <p>Compreendo que os resultados esperados e a duração do atendimento podem variar conforme minha condição de saúde, participação, frequência e resposta individual.</p>
+    <p>Fui informado(a) de que determinados exercícios e procedimentos podem ocasionar desconfortos, fadiga, dores musculares e tontura, entre outros efeitos.${temPilates?' Nos exercícios com aparelhos de Pilates, há risco de queda ou lesão se as orientações da profissional não forem seguidas.':''} Os riscos e cuidados específicos serão esclarecidos pela profissional antes do início e durante o atendimento.</p>
+    <p>Também fui informado(a) sobre as alternativas de tratamento pertinentes ao meu caso, quando existentes, e sobre as limitações dos procedimentos propostos.</p>
+    <h3>4. DECLARAÇÃO DE SAÚDE E RESPONSABILIDADES DO PACIENTE</h3><p>Declaro que informei corretamente meu histórico de saúde, incluindo doenças, cirurgias, gestação e medicamentos em uso, e que comunicarei à profissional qualquer mudança na minha condição de saúde. Comprometo-me a apresentar liberação médica quando solicitada pela profissional.</p>
+    <h3>5. DADOS DE SAÚDE E SIGILO</h3><p>Autorizo o registro dos meus dados pessoais e de saúde em prontuário, para fins de assistência. Fui informado(a) de que esses dados são sigilosos, tratados conforme a Lei Geral de Proteção de Dados (LGPD) e as normas profissionais, e de que posso solicitar acesso a eles. Autorizo o contato por WhatsApp para lembretes de atendimento e de pagamento.</p>
+    <h3>6. DIREITOS DO PACIENTE</h3><p>Declaro que tive a oportunidade de esclarecer minhas dúvidas e que posso comunicar desconfortos, solicitar informações adicionais e manifestar minha decisão sobre a continuidade do atendimento.</p><p>Posso recusar ou interromper o atendimento a qualquer momento, sem prejuízo do tratamento ético e respeitoso por parte da profissional.</p><p>Compreendo que este consentimento não representa garantia de resultado específico e que o atendimento poderá ser reavaliado e ajustado conforme minha evolução.</p><p>Tenho direito a receber uma cópia deste termo assinado.</p>
+    <h3>7. DECLARAÇÃO FINAL</h3><p>${resp?'Declaro, na qualidade de responsável legal por '+x.n+', que li, compreendi e concordo com a realização do atendimento proposto, de forma livre e esclarecida.':'Declaro que li, compreendi e concordo com a realização do atendimento proposto, de forma livre e esclarecida.'}</p>`;
+  }
+  if(k=='contrato'){
+    const linhas=sv.length?sv.map(s=>`<li><b>${esc(s.nome)}</b>${s.detalhe?' — '+esc(s.detalhe):''}<br>Cobrança: ${esc(s.cobranca||'conforme combinado')}${s.valor?' · Valor combinado: '+esc(s.valor):''}${s.venc?' · Vencimento: '+esc(s.venc):''}${s.pag?' · Forma de pagamento: '+esc(s.pag):''}</li>`).join(''):'<li>Serviço conforme combinado entre as partes.</li>';
+    return `<h3>1. IDENTIFICAÇÃO DAS PARTES</h3><p><b>CONTRATANTE (PACIENTE)</b><br>Nome completo: ${x.n}<br>CPF: ${x.cpf} · Telefone: ${x.tel}</p><p><b>CONTRATADA (PROFISSIONAL)</b><br>${x.pn} – Fisioterapeuta<br>${x.cr}<br>Endereço profissional: ${x.pe}</p>
+    <h3>2. SERVIÇOS CONTRATADOS</h3><ul>${linhas}</ul>
+    <p>Data de referência do início: ${x.d1}</p>
+    <h3>3. VALORES E PAGAMENTO</h3>
+    <p>Os valores são os combinados para cada serviço acima. Na mensalidade, o vencimento permanece no mesmo dia nos meses seguintes; nos meses em que não houver o dia correspondente, o vencimento ocorrerá no último dia do mês. No pacote de sessões, o valor combinado corresponde ao total do pacote contratado, e as sessões são contadas a cada presença, podendo o pacote ser renovado ao seu término. No atendimento por sessão, o valor é devido por atendimento realizado.</p>
+    <p>O paciente receberá lembretes de pagamento por mensagem via WhatsApp, podendo ser utilizados avisos automáticos.</p>
+    <p><b>REAJUSTE ANUAL</b></p><p>Os valores dos serviços contratados serão reajustados anualmente, sempre no mês de março, com base no índice IPCA acumulado nos 12 meses anteriores ou em outro percentual definido pela profissional, comunicado ao paciente com antecedência mínima de 30 dias. O novo valor será aplicado a partir de março, permanecendo vigente até o próximo reajuste anual, sem necessidade de novo contrato.</p>
+    <h3>4. FALTAS, REMARCAÇÕES E REPOSIÇÕES</h3><ul>
+    <li>A ausência deverá ser comunicada com antecedência mínima de 4 horas, preferencialmente com 24 horas de antecedência.</li>
+    ${temPilates?'<li>No Pilates, serão consideradas justificáveis, para fins de solicitação de reposição, as faltas por motivos de saúde ou trabalho. O número de reposições por mês depende do plano contratado: 1x por semana, até 1 reposição por mês; 2x por semana, até 2 reposições por mês; 3x por semana, até 3 reposições por mês. A reposição depende de vaga disponível, deverá ocorrer dentro do mesmo mês da falta e não é convertida em desconto nem em dinheiro.</li>':''}
+    ${temFisio?'<li>Na Fisioterapia, a sessão poderá ser remarcada conforme a disponibilidade da agenda, respeitado o aviso prévio acima. No pacote de sessões, a sessão em que o paciente faltar sem o aviso prévio será considerada realizada para fins de contagem do pacote.</li>':''}
+    <li>Não haverá reposição de atendimentos por férias do paciente, feriados ou pontos facultativos.</li>
+    <li>Os atendimentos cancelados pela profissional serão remarcados ou compensados conforme combinado, sem prejuízo ao paciente.</li>
+    <li>No final do ano, haverá recesso, e as datas de início e de retorno serão informadas com antecedência.</li>
+    <li>Atrasos do paciente não garantem a prorrogação do horário reservado.</li></ul>
+    <h3>5. ENCERRAMENTO</h3>
+    <p>Na mensalidade, o paciente poderá solicitar o encerramento mediante comunicação à profissional; a mensalidade é devida integralmente pelo mês em andamento, sem reembolso proporcional, produzindo efeitos ao final desse mês. Para que o mês seguinte não seja cobrado, a comunicação deverá ser feita antes do vencimento da mensalidade do mês seguinte.</p>
+    <p>No pacote de sessões e no atendimento por sessão, o encerramento poderá ser comunicado a qualquer momento, sendo devidos os valores das sessões já realizadas e, no pacote, conforme o combinado na contratação.</p>
+    <p>A profissional deverá comunicar eventuais alterações ou impossibilidade de prestação dos serviços, oferecendo as soluções cabíveis conforme a legislação.</p>
+    <h3>6. CONDIÇÕES DO ATENDIMENTO</h3>
+    <p>O paciente declara estar ciente de que os atendimentos são planejados de acordo com suas necessidades e condições individuais.${temDom?' No atendimento domiciliar, o paciente compromete-se a manter o local acessível e seguro e a informar previamente qualquer alteração de endereço ou de acesso ao domicílio.':''}</p>
+    <p>A profissional compromete-se a prestar os serviços com responsabilidade, ética e fundamentação técnico-científica.</p>
+    <p>A Fisioterapia, o Pilates e os procedimentos realizados não possuem garantia de resultado específico ou recuperação integral. Os resultados esperados dependem de fatores individuais, condição clínica, frequência, participação e resposta ao tratamento.</p>
+    <h3>7. DISPOSIÇÕES FINAIS</h3><p>Este contrato formaliza as condições acordadas entre as partes para a prestação dos serviços. Eventuais alterações de frequência, horários ou serviços deverão ser previamente acordadas. Ao assinar, o paciente declara que leu, compreendeu e concorda com as condições estabelecidas.</p><p>Foro: ${x.foro}</p>`;
+  }
+  return _docBody21(p,k);
+};
+
+// ===== v22: ficha inteira muda conforme o tipo; sai pergunta em vão =====
+const POR_TIPO={
+ queixa:{
+  'Ortopedia':['Dor','Rigidez/limitação de movimento','Fraqueza muscular','Instabilidade/falseio','Edema','Pós-trauma','Limitação funcional'],
+  'Idoso':['Dificuldade para deambular','Quedas','Fraqueza muscular','Dor','Dependência nas atividades de vida diária','Alteração de equilíbrio','Perda funcional'],
+  'Neurofuncional':['Fraqueza muscular','Alteração de marcha','Espasticidade','Alteração de equilíbrio','Dificuldade nas transferências','Alteração de sensibilidade','Dependência nas atividades de vida diária'],
+  'Pós-operatório':['Pós-operatório','Dor','Edema','Rigidez/limitação de movimento','Fraqueza muscular','Dificuldade para deambular'],
+  'Pediatria':['Atraso do desenvolvimento motor','Alteração de tônus','Assimetria postural','Dificuldade de marcha','Dificuldade para brincar/participar'],
+  'Saúde da mulher':['Incontinência urinária','Urgência urinária','Dor pélvica','Prolapso/sensação de peso pélvico','Gestação','Pós-parto','Diástase abdominal','Constipação','Dor na relação'],
+  'Cardiorrespiratória':['Dispneia','Cansaço/fadiga','Tosse/secreção','Baixa tolerância ao esforço','Pós-cirurgia cardíaca','Reabilitação cardiopulmonar'],
+  'Esportiva':['Dor','Lesão esportiva','Instabilidade','Fraqueza muscular','Retorno ao esporte','Prevenção de lesão','Queda de desempenho']},
+ funcionalidade:{
+  'Ortopedia':['Deambula independente','Sobe escadas','Agacha/ajoelha','Carrega peso','Trabalha normalmente','Necessita de auxílio','Dependente'],
+  'Idoso':['Banho independente','Veste-se independente','Transferências independentes','Deambula independente','Sobe escadas','Necessita de auxílio','Dependente'],
+  'Neurofuncional':['Alimentação independente','Banho independente','Veste-se independente','Transferências independentes','Deambula independente','Comunicação funcional','Necessita de auxílio','Dependente'],
+  'Pós-operatório':['Deambula com dispositivo de auxílio','Sobe escadas com auxílio','Banho independente','Transferências independentes','Necessita de auxílio','Dependente'],
+  'Pediatria':['Rola','Senta','Engatinha','Fica em pé','Deambula','Brinca','Frequenta escola','Necessita de auxílio'],
+  'Saúde da mulher':['Atividades diárias sem perdas urinárias','Trabalha normalmente','Exercício físico','Corrida/impacto','Vida sexual sem dor','Necessita de absorvente','Evita sair por medo de perda urinária'],
+  'Cardiorrespiratória':['Atividades diárias','Caminha no plano','Sobe escadas','Exercício físico','Dispneia nas atividades diárias','Necessita de auxílio'],
+  'Esportiva':['Treina adaptado','Treina completo','Compete','Corre','Salta/muda de direção','Afastado do esporte']},
+ diagF:{
+  'Ortopedia':['Dor','Limitação de mobilidade','Fraqueza muscular','Instabilidade articular','Alteração de marcha','Limitação funcional'],
+  'Idoso':['Déficit de equilíbrio','Risco de quedas','Fraqueza muscular','Limitação funcional','Dependência nas atividades de vida diária','Alteração de marcha'],
+  'Neurofuncional':['Fraqueza muscular','Espasticidade','Déficit de equilíbrio','Alteração de marcha','Limitação funcional','Alteração de sensibilidade'],
+  'Pós-operatório':['Pós-operatório','Limitação de mobilidade','Fraqueza muscular','Edema','Dor','Limitação funcional'],
+  'Pediatria':['Atraso do desenvolvimento motor','Alteração de tônus','Assimetria postural','Limitação de participação','Fraqueza muscular'],
+  'Saúde da mulher':['Fraqueza do assoalho pélvico','Hiperatividade do assoalho pélvico','Incontinência urinária de esforço','Incontinência urinária de urgência','Dor pélvica','Diástase abdominal','Prolapso'],
+  'Cardiorrespiratória':['Baixa tolerância ao esforço','Dispneia','Descondicionamento físico','Limitação funcional','Fadiga'],
+  'Esportiva':['Dor','Fraqueza muscular','Instabilidade','Déficit de controle motor','Limitação para retorno ao esporte']},
+ objF:{
+  'Ortopedia':['Reduzir a dor','Melhorar a mobilidade','Fortalecer a musculatura','Recuperar funcionalidade','Retorno ao trabalho/esporte'],
+  'Idoso':['Prevenir quedas','Melhorar equilíbrio','Melhorar a marcha','Independência nas atividades de vida diária','Fortalecer a musculatura'],
+  'Neurofuncional':['Melhorar transferências','Melhorar a marcha','Melhorar equilíbrio','Reduzir impacto da espasticidade','Independência nas atividades de vida diária'],
+  'Pós-operatório':['Reduzir edema','Reduzir a dor','Recuperar mobilidade','Recuperar força','Recuperar a marcha','Retorno às atividades diárias'],
+  'Pediatria':['Estimular marcos do desenvolvimento','Melhorar tônus/postura','Melhorar participação/brincar','Orientar a família'],
+  'Saúde da mulher':['Reduzir perdas urinárias','Fortalecer o assoalho pélvico','Reduzir a dor pélvica','Tratar diástase abdominal','Retorno ao exercício/impacto','Melhorar qualidade de vida'],
+  'Cardiorrespiratória':['Melhorar tolerância ao esforço','Reduzir dispneia','Condicionamento físico','Independência nas atividades diárias'],
+  'Esportiva':['Reduzir a dor','Recuperar força','Recuperar controle motor','Retorno ao treino','Retorno à competição','Prevenir recidiva']},
+ condutaF:{
+  'Ortopedia':['Terapia manual','Cinesioterapia','Fortalecimento progressivo','Mobilidade articular','Eletrotermofototerapia','Exercícios domiciliares orientados','Educação e orientações'],
+  'Idoso':['Fortalecimento progressivo','Treino de equilíbrio','Treino de marcha','Treino de transferências','Prevenção de quedas','Exercícios domiciliares orientados','Educação ao cuidador'],
+  'Neurofuncional':['Cinesioterapia','Fortalecimento progressivo','Treino de transferências','Treino de marcha','Equilíbrio e coordenação','Alongamento/posicionamento','Exercícios domiciliares orientados','Educação ao cuidador'],
+  'Pós-operatório':['Terapia manual','Mobilidade articular','Fortalecimento progressivo','Treino de marcha','Eletrotermofototerapia','Exercícios domiciliares orientados','Educação e orientações'],
+  'Pediatria':['Estimulação do desenvolvimento motor','Posicionamento','Brincar terapêutico','Fortalecimento lúdico','Orientações à família','Exercícios domiciliares orientados'],
+  'Saúde da mulher':['Treino do assoalho pélvico','Biofeedback','Eletroestimulação','Exercícios respiratórios/posturais','Educação de hábitos miccionais/intestinais','Retorno gradual ao impacto','Exercícios domiciliares orientados'],
+  'Cardiorrespiratória':['Treino aeróbico','Fortalecimento progressivo','Exercícios respiratórios','Higiene brônquica','Educação de autocuidado','Exercícios domiciliares orientados'],
+  'Esportiva':['Fortalecimento progressivo','Controle motor','Pliometria','Treino do gesto esportivo','Terapia manual','Eletrotermofototerapia','Retorno gradual ao esporte']},
+ tratamentosAnt:{
+  'Saúde da mulher':['Nenhum','Fisioterapia pélvica','Pilates','Medicamentos','Outro'],
+  'Pediatria':['Nenhum','Estimulação precoce','Fisioterapia','Outro'],
+  'Cardiorrespiratória':['Nenhum','Reabilitação cardiopulmonar','Fisioterapia','Medicamentos','Outro'],
+  'Esportiva':['Nenhum','Fisioterapia esportiva','Pilates','Medicamentos para dor','Outro']},
+ examesF:{
+  'Saúde da mulher':['Não apresentou','Ultrassom pélvico','Estudo urodinâmico','Laudo/encaminhamento','Solicitados'],
+  'Cardiorrespiratória':['Não apresentou','Espirometria','Ecocardiograma','Teste de esforço','Laudo/encaminhamento','Solicitados'],
+  'Pediatria':['Não apresentou','Laudo/encaminhamento','Solicitados']}};
+function opcoesDoTipo(campo,blocos){
+  const mapa=POR_TIPO[campo];if(!mapa||!blocos.length)return null;
+  const out=[];blocos.forEach(b=>{(mapa[b]||[]).forEach(o=>{if(!out.includes(o))out.push(o)})});
+  return out.length?out:null;
+}
+const _secFisio21=secFisio;
+secFisio=function(a){
+  const secs=_secFisio21(a),blocos=blocosAv(a.data||{});
+  if(!blocos.length)return secs;
+  const tem=(...ts)=>ts.some(t=>blocos.includes(t));
+  const mostraDor=D=>tem('Ortopedia','Pós-operatório','Esportiva')||(D.queixaF||[]).some(q=>/dor/i.test(q));
+  // Queixa e dor: opções do tipo; detalhe da dor só quando há dor
+  secs[1].f.forEach(f=>{
+    if(f.k=='queixaF'){const o=opcoesDoTipo('queixa',blocos);if(o)f.o=[...o,'Outro']}
+    if(['fatoresMelhora','fatoresMelhoraD','fatoresPiora','fatoresPioraD','pioraPeriodo','pioraPeriodoD','dorIntensidade','dorTipo','dorTipoD'].includes(f.k))f.w=mostraDor;
+    if(f.k=='dorLocal')f.w=D=>mostraDor(D)&&+D.dorIntensidade>0;
+  });
+  // Histórico: funcionalidade/tratamentos/exames do tipo; dispositivo só onde faz sentido
+  secs[2].f=secs[2].f.filter(f=>f.k!='dispositivo'&&f.k!='dispositivoD'||tem('Ortopedia','Idoso','Neurofuncional','Pós-operatório','Cardiorrespiratória'));
+  secs[2].f.forEach(f=>{
+    if(f.k=='funcionalidade'){const o=opcoesDoTipo('funcionalidade',blocos);if(o)f.o=o}
+    if(f.k=='tratamentosAnt'){const o=opcoesDoTipo('tratamentosAnt',blocos);if(o)f.o=o}
+    if(f.k=='examesF'){const o=opcoesDoTipo('examesF',blocos);if(o)f.o=o}
+  });
+  // Exame: base só com o que se relaciona ao tipo; sem duplicar queixa/funcionalidade
+  const baseOk={
+    'Inspeção/postura':tem('Ortopedia','Idoso','Neurofuncional','Pós-operatório','Pediatria','Esportiva'),
+    'Mobilidade articular':tem('Ortopedia','Idoso','Neurofuncional','Pós-operatório','Pediatria','Esportiva'),
+    'Transferências':tem('Idoso','Neurofuncional','Pós-operatório','Pediatria'),
+    'Equilíbrio':tem('Ortopedia','Idoso','Neurofuncional','Pós-operatório','Pediatria','Esportiva'),
+    'Marcha/deambulação':tem('Ortopedia','Idoso','Neurofuncional','Pós-operatório','Pediatria')};
+  const mrcOk=tem('Ortopedia','Idoso','Neurofuncional','Pós-operatório','Esportiva');
+  secs[3].f=secs[3].f.filter(f=>{
+    if(f.ty=='mrctab')return mrcOk;
+    if(f.k=='smCondicao'||f.k=='smCondicaoD'||f.k=='smRetorno'||f.k=='smRetornoD')return false;
+    if(baseOk[f.l]!==undefined)return baseOk[f.l];
+    if((f.l||'').endsWith('D')||f.k&&f.k.endsWith('D')){
+      const pai=secs[3].f.find(x=>x.k==f.k.slice(0,-1));
+      if(pai&&baseOk[pai.l]!==undefined)return baseOk[pai.l];
+    }
+    return true;
+  });
+  // Plano: diagnóstico, objetivos e conduta do tipo
+  secs[4].f.forEach(f=>{
+    if(['diagF','objF','condutaF'].includes(f.k)){const o=opcoesDoTipo(f.k,blocos);if(o)f.o=[...o,'Outro']}
+  });
+  return secs;
+};
+
+// ===== v23: MRC rápido — tudo grau 5, ajusta só o alterado =====
+const _mrcTable22=mrcTable;
+mrcTable=function(a){
+  return _mrcTable22(a).replace('<label>Escala de Força Muscular – MRC (0 a 5)</label>',
+   `<label>Escala de Força Muscular – MRC (0 a 5)</label>
+    <div class="acts" style="margin:4px 0 8px"><button type="button" class="btn pri" data-a="mrcall5">Tudo grau 5</button><button type="button" class="btn" data-a="mrcclear">Limpar</button></div>
+    <p class="mut" style="margin-top:0">Toque em “Tudo grau 5” e ajuste só os movimentos alterados.</p>`);
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a]'):null;if(!b)return;
+  if(b.dataset.a!='mrcall5'&&b.dataset.a!='mrcclear')return;
+  e.stopPropagation();e.preventDefault();
+  const x=curAv();if(!x)return;
+  ['S','I'].forEach(parte=>{for(let i=0;i<6;i++)['D','E'].forEach(l=>{
+    const k=mrcKey(parte,i,l);
+    if(b.dataset.a=='mrcall5')x.data[k]=5;else delete x.data[k];
+  })});
+  save();
+  document.querySelectorAll('[data-a="mrccel"]').forEach(el=>{
+    const v=x.data[el.dataset.k],on=v!==undefined&&+el.dataset.v===+v;
+    el.style.background=on?'var(--acc)':'transparent';el.style.color=on?'var(--accT)':'';
+  });
+  const t=document.getElementById('mrc-total');
+  if(t){const m=mrcTotal(x.data);t.innerHTML=`<b>Soma MRC: ${m.t}/120</b><div class="mut">Membros superiores: ${m.mmss.t}/60 · Membros inferiores: ${m.mmii.t}/60 · ${m.n} de 24 itens avaliados. Toque no número de cada lado; a soma atualiza na hora, sem a tela voltar para cima.</div>`}
+},true);
+
+// ===== v24: sinais vitais rápidos (2x2) com alerta quando muito alterado =====
+function vitaisAlertas(D){
+  // PA: Diretriz Brasileira de Hipertensão Arterial 2025 (SBC/SBH/SBN), adulto, consultório.
+  // FC 60-100, FR 12-20, SpO2 95-100: valores de referência do adulto em repouso.
+  const out=[];let grave=false;
+  const blocos=D.blocos||[];
+  const soPediatria=blocos.includes('Pediatria')&&blocos.length==1;
+  const pa=String(D.svPA||'').match(/(\d{2,3})\D+(\d{2,3})/);
+  if(pa&&!soPediatria){const s=+pa[1],d=+pa[2];
+    if(s>=180||d>=110){out.push('PA hipertensão estágio 3 ('+s+'/'+d+')');grave=true}
+    else if(s>=160||d>=100){out.push('PA hipertensão estágio 2 ('+s+'/'+d+')');grave=true}
+    else if(s>=140||d>=90){out.push('PA hipertensão estágio 1 ('+s+'/'+d+')');grave=true}
+    else if(s>=120||d>=80)out.push('PA pré-hipertensão ('+s+'/'+d+')');
+    else if(s<90||d<60)out.push('PA baixa ('+s+'/'+d+')');}
+  const fc=parseFloat(D.svFC),fr=parseFloat(D.svFR),sp=parseFloat(D.svSpO2);
+  if(!isNaN(fc)&&!soPediatria){
+    if(fc>120){out.push('FC taquicardia ('+fc+' bpm)');grave=true}
+    else if(fc>100)out.push('FC taquicardia ('+fc+' bpm)');
+    else if(fc<50){out.push('FC bradicardia ('+fc+' bpm)');grave=true}
+    else if(fc<60)out.push('FC bradicardia ('+fc+' bpm)');}
+  if(!isNaN(fr)&&!soPediatria){
+    if(fr>=25){out.push('FR taquipneia ('+fr+' irpm)');grave=true}
+    else if(fr>20)out.push('FR taquipneia ('+fr+' irpm)');
+    else if(fr<=8){out.push('FR bradipneia ('+fr+' irpm)');grave=true}
+    else if(fr<12)out.push('FR bradipneia ('+fr+' irpm)');}
+  if(!isNaN(sp)){
+    if(sp<=90){out.push('SpO₂ hipoxemia ('+sp+'%)');grave=true}
+    else if(sp<95)out.push('SpO₂ hipoxemia leve ('+sp+'%)');}
+  return{grave,lista:out};
+}
+function vitaisAlertaHtml(D){
+  const a=vitaisAlertas(D);if(!a.lista.length)return'';
+  return `<div style="margin-top:10px;padding:12px;border-radius:12px;font-weight:700;${a.grave?'background:#7a1f1f;color:#fff':'background:#f3e7d3;color:#6b4a1f;border:1px solid #987758'}">⚠ ${a.grave?'Sinais vitais muito alterados':'Sinais vitais alterados'}: ${esc(a.lista.join(' · '))}<div style="font-weight:400;font-size:13px;margin-top:4px">Confira a aferição e reavalie antes de prosseguir.</div></div>`;
+}
+vitaisFields=function(){return[{ty:'vitais'}]};
+const _fld24=fld;
+fld=function(a,f){
+  if(f.ty!='vitais')return _fld24(a,f);
+  const D=a.data;
+  const campo=(k,l,un,ph)=>`<div><label style="margin-top:6px">${l} <span class="mut">${un}</span></label><input type="text" inputmode="numeric" data-fi="${k}" data-vital="1" value="${esc(D[k]||'')}" placeholder="${ph}" style="text-align:center;font-size:18px;font-weight:700"></div>`;
+  return `<h3 style="margin:20px 0 2px">Sinais vitais (quando aferidos)</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    ${campo('svPA','PA','mmHg','120/80')}
+    ${campo('svFC','FC','bpm','72')}
+    ${campo('svFR','FR','irpm','16')}
+    ${campo('svSpO2','SpO₂','%','98')}
+  </div>
+  <p class="mut" style="margin-top:6px">Na PA pode digitar só os números, tipo 12080, que a barrinha entra sozinha.</p>
+  <div id="vitais-alerta">${vitaisAlertaHtml(D)}</div>`;
+};
+const _pv24=pv;
+pv=function(D,f){
+  if(f.ty=='vitais'){
+    const partes=[['PA',D.svPA,'mmHg'],['FC',D.svFC,'bpm'],['FR',D.svFR,'irpm'],['SpO₂',D.svSpO2,'%']]
+      .filter(x=>String(x[1]||'').trim()).map(x=>x[0]+' '+x[1]+' '+x[2]);
+    if(!partes.length)return null;
+    const a=vitaisAlertas(D);
+    return['Sinais vitais',partes.join(' · ')+(a.lista.length?' — ⚠ '+a.lista.join(' · '):'')];
+  }
+  return _pv24(D,f);
+};
+(function(){const i=EVF_FISIO.findIndex(f=>f.ty=='h'&&/Sinais vitais/.test(f.l||''));if(i>=0)EVF_FISIO.splice(i,5,{ty:'vitais'})})();
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset||!el.dataset.vital)return;
+  const a=curAv();if(!a)return;
+  if(el.dataset.fi=='svPA'){
+    const dig=el.value.replace(/\D/g,'').slice(0,6);
+    if(dig.length>3)el.value=dig.slice(0,dig.length-2)+'/'+dig.slice(-2);
+    a.data.svPA=el.value;
+  }
+  const box=document.getElementById('vitais-alerta');
+  if(box)box.innerHTML=vitaisAlertaHtml(a.data);
+});
+
 if(window.claude&&window.claude.use){ROLE='fisio';render();loadDb()}else fbBoot();
 </script>
 </body>
