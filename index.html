@@ -278,7 +278,7 @@ function inicio0(){S.sent=S.sent||{};
   let sh='';
   if(fab=='menu')sh='<div class="sheet"><div><h2 style="margin-top:0">Ações rápidas</h2><button class="tile" data-a="fab" data-id="evo">Nova evolução</button><button class="tile" data-a="fab" data-id="ava">Nova avaliação</button><button class="tile" data-a="fabnew">Novo paciente</button><button class="btn" data-a="fab" data-id="">Fechar</button></div></div>';
   else if(fab)sh=`<div class="sheet"><div><h2 style="margin-top:0">${fab=='evo'?'Evolução de quem?':'Avaliação de quem?'}</h2>${[...ACT()].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<button class="tile" data-a="fabpick" data-k="${fab}" data-id="${p.id}">${esc(p.name)}</button>`).join('')||'<div class="empty">Nenhum paciente ativo.</div>'}<button class="btn" data-a="fab" data-id="">Fechar</button></div></div>`;
-  return `<div class="top"><img class="logo" alt="LF Ludimila Fragnan" src="${LOGO}"></div><div class="greet">${sd}, ${esc(nome)}</div><p class="sub" style="text-align:center">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>`+body+`<button class="fab" data-a="fab" data-id="menu" aria-label="Ações rápidas">+</button>`+sh}
+  return `<div class="top"><img class="logo" alt="LF Ludimila Fragnan" src="${LOGO}"></div><div class="greet" style="text-align:center;margin-top:10px">${sd}, ${esc(nome)}</div><div style="width:54px;height:2px;background:#987758;opacity:.75;border-radius:99px;margin:10px auto 4px"></div><p class="sub" style="text-align:center">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>`+body+`<button class="fab" data-a="fab" data-id="menu" aria-label="Ações rápidas">+</button>`+sh}
 var AD=TODAY,q='';
 function hoje(){const dt=new Date(AD+'T12:00:00'),dow=dt.getDay(),cap=S.cap||6,A=ACT().filter(p=>p.days.includes(dow)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')),G={};A.forEach(p=>{const k=p.time||'';(G[k]=G[k]||[]).push(p)});const rep=ACT().filter(p=>pend(p.id)>0);
   let h=`<h1>Agenda</h1><div class="row" style="margin:6px 0 4px;flex-wrap:nowrap"><button class="btn" data-a="adgo" data-id="-1">‹</button><div style="text-align:center"><b style="text-transform:capitalize">${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>${AD==TODAY?'<div class="mut">Hoje</div>':'<div><button class="btn" data-a="adgo" data-id="0" style="min-height:32px;padding:4px 12px">Voltar para hoje</button></div>'}</div><button class="btn" data-a="adgo" data-id="1">›</button></div><label>Vagas por horário (limite de alunos por aula)</label><input id="cap" type="number" min="1" inputmode="numeric" value="${cap}">`;
@@ -1656,7 +1656,7 @@ hoje=function(){
 
   const cabecalho=(item,meta)=>`<div class="ag-row">
     <div class="ag-time"><b>${esc(item.t||'—')}</b>${item.t?`<span>até ${hhmm(minT(item.t)+item.dur)}</span>`:''}</div>
-    <div class="ag-main"><div class="nm">${esc(item.mod)}</div></div>
+    <div class="ag-main"><div class="nm">${item.mod=='Fisio domiciliar'?'<span style="display:inline-block;background:#4a382a;color:#fff8ec;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:850">Fisio domiciliar</span>':esc(item.mod)}</div></div>
     <div class="ag-meta">${meta}</div></div>`;
 
   const botoesMain=p=>{
@@ -1753,6 +1753,434 @@ hoje=function(){
 
   h+=expUI();
   return h;
+};
+
+
+// ===== v16: financeiro limpo por local + voltar no Atender =====
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+    .fin-chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:9px 0 2px}
+    .fin-chips .btn{border-radius:99px;padding:8px 6px;font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center}
+    .fin-chips .btn.on{background:var(--acc);border-color:var(--acc);color:var(--accT)}
+  `;
+  document.head.appendChild(st);
+})();
+var finSec=null,finFiltro='pendentes',finBusca='',veioAtender=false;
+function finItems(){
+  fisioInit();v3init();
+  const m=MES(),out=[],ultimoDia=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  ACT().filter(p=>+p.fee>0).forEach(p=>{
+    let mod='Pilates no studio';
+    if(p.serv=='Fisioterapia'){
+      const plano=planosAtivos(p).find(x=>x.mod!='Pilates no studio');
+      mod=plano?plano.mod:'Fisio — local a definir';
+    }
+    const dia=Math.min(Math.max(+p.due||1,1),ultimoDia);
+    out.push({kind:'legado',id:p.id,p,mod,name:p.name,desc:'Mensalidade',valor:+p.fee,cur:CUR(p),
+      venc:m+'-'+pad(dia),dia,pago:S.pay.some(x=>x.p==p.id&&x.m==m),extra:''});
+  });
+  (S.cobrancas||[]).forEach(c=>{
+    if(c.status=='paga'&&String(c.venc).slice(0,7)!=m)return;
+    const p=P(c.p),plano=c.plan?planoById(c.plan):null;
+    let extra='';
+    if(plano&&plano.charge=='Pacote de sessões')extra=(+plano.pkgTotal||0)+' sessões · '+pkgUsed(plano)+' usadas · '+pkgLeft(plano)+' restantes';
+    else if(plano&&plano.days&&plano.days.length)extra=plano.days.length+'x por semana';
+    out.push({kind:'cobranca',id:c.id,p,mod:c.mod,name:p?p.name:'Paciente',desc:c.desc||'Cobrança',
+      valor:+c.valor||0,cur:c.cur=='PYG'?'PYG':'BRL',venc:c.venc,pago:c.status=='paga',extra});
+  });
+  (S.exp||[]).filter(x=>x.st!='desistiu'&&(!x.pago||String(x.d).slice(0,7)==m)).forEach(x=>{
+    out.push({kind:'exp',id:x.id,p:{name:x.name,phone:x.phone},mod:'Pilates no studio',name:x.name,
+      desc:'Aula experimental',valor:+x.v||0,cur:x.cur=='PYG'?'PYG':'BRL',venc:x.d,pago:!!x.pago,extra:''});
+  });
+  return out.sort((a,b)=>(a.pago-b.pago)||String(a.venc).localeCompare(String(b.venc))||a.name.localeCompare(b.name,'pt'));
+}
+function finTotais(itens){
+  const t={};
+  itens.forEach(x=>{
+    t[x.cur]=t[x.cur]||{rec:0,open:0,late:0};
+    if(x.pago)t[x.cur].rec+=x.valor;
+    else if(x.venc<TODAY)t[x.cur].late+=x.valor;
+    else t[x.cur].open+=x.valor;
+  });
+  return t;
+}
+function finResumoTxt(itens){
+  const t=finTotais(itens),cs=Object.keys(t);
+  if(!cs.length)return 'Nenhuma cobrança neste mês';
+  return cs.map(c=>'recebido '+NUMF(t[c].rec,c)+' · em aberto '+NUMF(t[c].open+t[c].late,c)+(t[c].late?' · atrasado '+NUMF(t[c].late,c):'')).join('  |  ');
+}
+function finStatsHtml(itens){
+  const t=finTotais(itens),cs=Object.keys(t).length?Object.keys(t):['BRL'];
+  return cs.map(c=>`<div class="stats val"><div><b>${NUMF((t[c]||{}).rec||0,c)}</b>recebido</div><div><b>${NUMF((t[c]||{}).open||0,c)}</b>a vencer</div><div><b>${NUMF((t[c]||{}).late||0,c)}</b>atrasado</div></div>`).join('');
+}
+function finCard(x){
+  const atrasado=!x.pago&&x.venc<TODAY;
+  const tag=x.pago?'Pago':atrasado?'Atrasado':x.kind=='exp'?'A receber':'Em aberto';
+  const vencTxt=x.pago?'venceu '+fmt(x.venc):atrasado?'venceu '+fmt(x.venc):'vence '+fmt(x.venc);
+  let cobrar='';
+  if(!x.pago&&x.p&&x.p.phone){
+    if(x.kind=='legado')cobrar=waBtn(x.p,'Cobrar','');
+    else{
+      const u=wa(x.p,'Oii, '+first(x.p)+'! Passando para lembrar do valor de '+NUMF(x.valor,x.cur)+' referente a '+String(x.desc).toLowerCase()+', com vencimento em '+fmt(x.venc)+'. Obrigada!');
+      if(u)cobrar=`<a class="btn" target="_blank" rel="noopener" href="${u}">Cobrar</a>`;
+    }
+  }
+  let acao='';
+  if(x.kind=='legado')acao=`<button class="btn ${x.pago?'on':'pri'}" data-a="pay" data-id="${x.id}">${x.pago?'Pago (desfazer)':'Marcar como pago'}</button>`;
+  else if(x.kind=='cobranca')acao=`<button class="btn ${x.pago?'on':'pri'}" data-a="cobrpay" data-id="${x.id}">${x.pago?'Pago (desfazer)':'Marcar como pago'}</button>`;
+  else if(!x.pago)acao=`<button class="btn pri" data-a="exppg" data-id="${x.id}" data-k="Pix">Marcar como pago</button>`;
+  return `<div class="card"><div class="row"><div><div class="nm">${esc(x.name)}</div>
+    <div class="mut">${esc(x.desc)} · <span class="val">${NUMF(x.valor,x.cur)}</span> · ${vencTxt}${x.extra?'<br>'+esc(x.extra):''}</div></div>
+    <span class="tag" ${atrasado?'style="background:var(--bad);color:var(--accT)"':''}>${tag}</span></div>
+    ${acao||cobrar?`<div class="acts">${acao}${cobrar}</div>`:''}</div>`;
+}
+function finListaHtml(){
+  const qq=finBusca.trim().toLowerCase();
+  let itens=finItems().filter(x=>x.mod==finSec&&(!qq||x.name.toLowerCase().includes(qq)));
+  if(finFiltro=='pendentes')itens=itens.filter(x=>!x.pago);
+  if(finFiltro=='pagos')itens=itens.filter(x=>x.pago);
+  if(!itens.length)return `<div class="empty">${finFiltro=='pagos'?'Nenhum pagamento neste mês.':finFiltro=='pendentes'?'Nenhuma pendência aqui.':'Nenhuma cobrança aqui.'}</div>`;
+  const grupo=(titulo,L)=>L.length?`<div class="periodo-lf">${titulo} · ${L.length}</div>`+L.map(finCard).join(''):'';
+  const atrasados=itens.filter(x=>!x.pago&&x.venc<TODAY);
+  const vencer=itens.filter(x=>!x.pago&&x.venc>=TODAY);
+  const pagos=itens.filter(x=>x.pago);
+  if(finFiltro=='pagos')return grupo('Pagos do mês',pagos);
+  return grupo('Atrasados',atrasados)+grupo('A vencer',vencer)+(finFiltro=='todos'?grupo('Pagos do mês',pagos):'');
+}
+function finProjecao(){
+  const L=ACT().filter(p=>+p.fee>0);
+  if(!L.length)return '';
+  const cs=['BRL','PYG'].filter(c=>L.some(p=>CUR(p)==c));
+  const total=cs.map(c=>NUMF(L.filter(p=>CUR(p)==c).reduce((s,p)=>s+ +p.fee,0),c)).join(' + ');
+  return '<h2>Projeção de receita</h2><div class="card val">'+[1,2,3].map(i=>{
+    const d=new Date(now.getFullYear(),now.getMonth()+i,1);
+    return `<div class="row"><span style="text-transform:capitalize">${d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</span><b>${total}</b></div>`;
+  }).join('')+'<p class="mut">Soma das mensalidades dos pacientes ativos.</p></div>';
+}
+fin=function(){
+  const itens=finItems(),mes=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  if(finSec=='outros'){
+    return `<button class="btn" data-a="finback">‹ Voltar para Financeiro</button>
+      <h1 style="margin-top:14px">Outros do financeiro</h1>
+      ${finProjecao()}${resumo()}${ROLE=='sec'?'':priceCard()+rjCard()}`;
+  }
+  if(finSec){
+    const doLocal=itens.filter(x=>x.mod==finSec);
+    const chip=(id,titulo)=>`<button class="btn ${finFiltro==id?'on':''}" data-a="finfilter" data-id="${id}">${titulo}</button>`;
+    return `<button class="btn" data-a="finback">‹ Voltar para Financeiro</button>
+      <h1 style="margin-top:14px">${esc(finSec)}</h1>
+      <p class="sub" style="text-transform:capitalize">${mes}</p>
+      <input id="finq" placeholder="Buscar paciente" value="${esc(finBusca)}">
+      <div class="fin-chips">${chip('pendentes','Pendentes')}${chip('pagos','Pagos')}${chip('todos','Todos')}</div>
+      <div id="finlista">${finListaHtml()}</div>`;
+  }
+  const stats=finStatsHtml(itens);
+  const tile=mod=>{
+    const L=itens.filter(x=>x.mod==mod),pend=L.filter(x=>!x.pago).length;
+    return `<button class="tile" data-a="finsec" data-id="${esc(mod)}"><span><b>${esc(mod)}</b><span class="mut">${pend?pend+' pendente(s)':'Nenhum pendente'}</span></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  };
+  let h=`<div class="row"><h1>Financeiro</h1><button class="btn" data-a="eye" aria-label="Ocultar ou mostrar valores">👁</button></div>
+    <p class="sub">${mes}</p>${stats}<div style="height:8px"></div>
+    ${tile('Pilates no studio')}${tile('Fisio na clínica')}${tile('Fisio domiciliar')}`;
+  if(itens.some(x=>x.mod=='Fisio — local a definir'))h+=tile('Fisio — local a definir');
+  h+=`<button class="tile" data-a="finsec" data-id="outros"><span><b>Outros do financeiro</b><span class="mut">Projeção, resumo${ROLE=='sec'?'':', tabela de preços e reajuste'}</span></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  return h;
+};
+const _listaFin=lista;
+lista=function(){
+  let h=_listaFin();
+  if(veioAtender&&listaMod!='Todos'){
+    h=h.replace('<h1>Pacientes</h1>',`<h1>${esc(listaMod)}</h1>`);
+    h=`<button class="btn" data-a="atenderback">‹ Voltar para Atender</button><div style="height:12px"></div>`+h;
+  }
+  return h;
+};
+const _topbarFin=topbar;
+topbar=function(){
+  let h=_topbarFin();
+  if(tab=='pac'&&sel&&P(sel)&&ptab=='atend')h=h.replace(/<span>[^<]*<\/span>/,`<span>${esc(first(P(sel)))} · Atendimentos e fichas</span>`);
+  if(tab=='pac'&&sel&&P(sel)&&ptab=='ficha')h=h.replace('· Cadastro</span>','· Ficha por local</span>');
+  return h;
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a]'):null;if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  if(a=='homemod'){veioAtender=true;render()}
+  else if(a=='atenderback'){veioAtender=false;listaMod='Todos';tab='atender';sel=null;ptab=null;render();window.scrollTo(0,0)}
+  else if(a=='finsec'){finSec=id;finFiltro='pendentes';finBusca='';render();window.scrollTo(0,0)}
+  else if(a=='finback'){finSec=null;finBusca='';render();window.scrollTo(0,0)}
+  else if(a=='finfilter'){finFiltro=id;render()}
+  else if(a=='tab'&&id=='pac'){veioAtender=false;listaMod='Todos'}
+  else if(a=='tab'&&id=='fin'){finSec=null;finFiltro='pendentes';finBusca=''}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id!='finq')return;
+  finBusca=e.target.value;
+  const el=document.getElementById('finlista');
+  if(el)el.innerHTML=finListaHtml();
+});
+
+
+// ===== v17: editar cadastro separado da ficha por local =====
+function cadastroEditHtml(p){
+  const faltam=cadMiss(p);
+  return `<button class="btn" data-a="pmenu">Voltar</button>
+    <h1 style="margin-top:14px">Editar cadastro</h1>
+    <p class="sub" style="text-transform:none">${esc(p.name)}</p>
+    ${faltam.length?`<div class="card" style="border-color:var(--bad)"><b>Cadastro incompleto</b><div class="mut">Falta preencher: ${esc(faltam.join(', '))}. Corrija nos campos abaixo e toque em Salvar cadastro.</div></div>`:''}
+    <div class="acts" style="margin-top:0">${waBtn(p,'Lembrar aula','')}${p.fee?waBtn(p,'Enviar cobrança',''):''}</div>
+    ${cadFields(p)}
+    <div class="acts"><button class="btn pri" data-a="savefic" data-id="${p.id}">Salvar cadastro</button></div>`;
+}
+const _detalheCad=detalhe;
+detalhe=function(p){
+  if(ptab=='cadastro')return cadastroEditHtml(p);
+  let h=_detalheCad(p);
+  if(!ptab){
+    const faltam=cadMiss(p);
+    h=h.replace('data-a="ptab" data-id="ficha"','data-a="ptab" data-id="cadastro"');
+    h=h.replace('<b>Cadastro</b>','<b>Editar cadastro</b>');
+    h=h.replace('<span class="mut">Dados, aulas e mensalidade</span>',
+      `<span class="mut">${faltam.length?'Incompleto · falta: '+esc(faltam.join(', ')):'Dados, aulas e mensalidade'}</span>`);
+  }
+  if(ptab=='ficha'&&cadMiss(p).length){
+    h=h.replace('<p class="mut">Cada local tem a sua ficha separada',
+      `<div class="card" style="border-color:var(--bad)"><b>Cadastro incompleto</b><div class="mut">Falta preencher: ${esc(cadMiss(p).join(', '))}.</div><div class="acts"><button class="btn pri" data-a="ptab" data-id="cadastro">Editar e corrigir cadastro</button></div></div><p class="mut">Cada local tem a sua ficha separada`);
+  }
+  return h;
+};
+const _topbarCad=topbar;
+topbar=function(){
+  let h=_topbarCad();
+  if(tab=='pac'&&sel&&P(sel)&&ptab=='cadastro'){
+    h=`<div class="tb"><button data-a="pmenu">‹ Voltar</button><span>${esc(first(P(sel)))} · Editar cadastro</span></div>`;
+  }
+  return h;
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a="gocad"]'):null;if(!b)return;
+  setTimeout(()=>{tab='pac';sel=+b.dataset.id;ptab='cadastro';render();window.scrollTo(0,0)},0);
+});
+
+
+// ===== v18: tabela de preços em ordem Pilates, clínica, domiciliar =====
+priceCard=function(){
+  const byKey={};(S.prices||[]).forEach(x=>byKey[x.k]=x);
+  const item=(k,nome)=>{
+    const x=byKey[k];if(!x)return '';
+    return `<div class="nm" style="margin-top:16px">${esc(nome||x.n)}</div>
+      <div style="display:flex;gap:8px"><div style="flex:1"><label>R$</label><input id="pr-r-${x.k}" type="number" inputmode="decimal" value="${esc(x.r)}"></div>
+      <div style="flex:1"><label>Gs</label><input id="pr-g-${x.k}" type="number" inputmode="numeric" value="${esc(x.g)}"></div></div>`;
+  };
+  const grupo=(titulo,itens)=>{
+    const h=itens.map(x=>item(x[0],x[1])).join('');
+    return h?`<div class="periodo-lf" style="margin-top:28px"><span>${titulo}</span></div>${h}`:'';
+  };
+  const conhecidos=new Set(['m1','m2','m3','q1','q2','q3','av','ex','fc-av','fc-pac','fd-av','fd-pac','fd-m1','fd-m2','fd-m3','fd-s1','fd-s2','fd-s3']);
+  const outros=(S.prices||[]).filter(x=>!conhecidos.has(x.k));
+  return `<h2>Tabela de preços</h2><div class="card">
+    <p class="mut">Valores usados em novos cadastros e atendimentos. Mudar aqui não altera quem já está cadastrado.</p>
+    ${grupo('Pilates no studio',[['m1'],['m2'],['m3'],['q1'],['q2'],['q3'],['av'],['ex']])}
+    ${grupo('Fisio na clínica',[['fc-av','Sessão avulsa'],['fc-pac','Pacote']])}
+    ${grupo('Fisio domiciliar',[['fd-av','Sessão avulsa'],['fd-pac','Pacote'],['fd-m1','Mensal · 1x por semana'],['fd-m2','Mensal · 2x por semana'],['fd-m3','Mensal · 3x por semana'],['fd-s1','Por atendimento · 1x por semana'],['fd-s2','Por atendimento · 2x por semana'],['fd-s3','Por atendimento · 3x por semana']])}
+    ${outros.length?`<div class="periodo-lf" style="margin-top:28px"><span>Outros preços</span></div>`+outros.map(x=>item(x.k)).join(''):''}
+    <div class="acts" style="margin-top:24px"><button class="btn pri" data-a="saveprices">Salvar preços</button></div>
+  </div>`;
+};
+
+
+// ===== v19: tela inicial resumo de pendências =====
+var homeSec='';
+function homeItensHoje(){
+  fisioInit();
+  const dow=new Date().getDay(),fer=S.fer.find(f=>f.d==TODAY),itens=[];
+  if(!fer){
+    ACT().filter(p=>(p.days||[]).includes(dow)).forEach(p=>itens.push({
+      t:p.time||'',nome:p.name,mod:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio',p
+    }));
+    (S.exp||[]).filter(x=>x.d==TODAY&&x.st!='desistiu').forEach(x=>itens.push({
+      t:x.t||'',nome:x.name,mod:'Aula experimental'
+    }));
+    repAg().filter(r=>r.d==TODAY).forEach(r=>{const p=P(r.p);if(p)itens.push({
+      t:r.t||'',nome:p.name,mod:'Reposição',p
+    })});
+  }
+  ocorrencias(TODAY).filter(o=>o.status!='cancelada').forEach(o=>itens.push({
+    t:o.t||'',nome:o.p.name,mod:o.x.mod,p:o.p,o
+  }));
+  return itens.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99')||a.nome.localeCompare(b.nome,'pt'));
+}
+function homeEvos(){
+  const dow=new Date().getDay(),out=[];
+  ACT().filter(p=>(p.days||[]).includes(dow)&&st(p.id,TODAY)=='presente').forEach(p=>{
+    if(!S.evo.some(x=>x.p==p.id&&x.done&&x.data.data==TODAY&&!x.plan))
+      out.push({p,t:p.time||'',mod:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio',acao:`<button class="btn pri" data-a="evfrom" data-id="${p.id}">Registrar evolução</button>`});
+  });
+  ocorrencias(TODAY).filter(o=>o.status=='presente').forEach(o=>{
+    if(!S.evo.some(x=>x.p==o.p.id&&x.done&&x.data.data==TODAY&&x.plan==o.x.id))
+      out.push({p:o.p,t:o.t||'',mod:o.x.mod,acao:`<button class="btn pri" data-a="fsievo" data-id="${o.x.id}">Registrar evolução</button>`});
+  });
+  return out.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
+}
+function homeOutras(){
+  const out=[];
+  S.sent=S.sent||{};
+  const fer=S.fer.find(f=>f.d==TODAY);
+  if(fer)out.push({titulo:'Hoje: '+fer.t+' · '+fer.n,sub:'Sem aulas hoje',acao:''});
+  S.fer.filter(f=>f.d>TODAY&&f.d<=addDays(TODAY,7)).forEach(f=>out.push({
+    titulo:f.t+': '+f.n,sub:'dia '+fmt(f.d),acao:`<button class="btn pri" data-a="gofer" data-id="${f.d}">Avisar alunos</button>`}));
+  const rep=ACT().filter(p=>pend(p.id)>0);
+  if(rep.length)out.push({titulo:'Reposições pendentes',sub:rep.length+' aluno(s)',acao:'<button class="btn pri" data-a="repl">Abrir</button>'});
+  if(ROLE!='sec')ACT().filter(reavDue).forEach(p=>out.push({
+    titulo:'Reavaliação: '+p.name,sub:'Última avaliação em '+(reavLast(p)?fmt(reavLast(p)):'—'),
+    acao:`<button class="btn pri" data-a="goav" data-id="${p.id}">Abrir avaliações</button>`}));
+  if(new Date().getMonth()<2&&ACT().some(p=>+p.fee>0))out.push({
+    titulo:'Reajuste de março',sub:'Avise os pacientes com 30 dias de antecedência',
+    acao:'<button class="btn pri" data-a="gofin">Abrir</button>'});
+  (S.conf?S.pay.filter(x=>!x.ok):[]).forEach(x=>{const q=P(x.p);if(q)out.push({
+    titulo:'Pagamento a conferir: '+q.name,sub:mesNome(x.m),
+    acao:ROLE=='sec'?'<span class="tag">Aguardando conferência</span>':`<span><button class="btn pri" data-a="pgok" data-id="${x.p}|${x.m}">Confirmar</button> <button class="btn del" data-a="pgundo" data-id="${x.p}|${x.m}">Desfazer</button></span>`})});
+  S.p.filter(p=>p.encerra&&p.encerra>=TODAY&&p.encerra<=addDays(TODAY,7)).forEach(p=>out.push({
+    titulo:'Encerramento: '+p.name,sub:p.encerra==TODAY?'Hoje':'Dia '+fmt(p.encerra),
+    acao:`<button class="btn pri" data-a="inopen" data-id="${p.id}">Conferir</button>`}));
+  S.p.filter(p=>p.pausa&&!p.arq&&addDays(p.pausa.ate,1)>=TODAY&&addDays(p.pausa.ate,1)<=addDays(TODAY,7)).forEach(p=>out.push({
+    titulo:'Volta de pausa: '+p.name,sub:'Dia '+fmt(addDays(p.pausa.ate,1))+(p.time?' · '+p.time:''),acao:''}));
+  return out;
+}
+function homeAnivHtml(){
+  S.sent=S.sent||{};
+  const aniv=ACT().filter(p=>p.bday&&p.bday.slice(5)==TODAY.slice(5)&&!S.sent['aniv|'+p.id+'|'+TODAY]);
+  if(!aniv.length)return '';
+  const cab=aniv.length>1?`<div class="mut" style="margin-bottom:4px">🎂 Aniversários Hoje · ${aniv.length}</div>`:'';
+  return `<div class="card" style="border-color:#987758;background:#f3e7d3;padding:10px 12px;margin-top:10px">${cab}`+aniv.map((p,i)=>{
+      const u=wa(p,mk('aniv',p));
+      const nome=aniv.length>1?`<b>${esc(p.name)}</b>`:`<b>🎂 ${esc(p.name)}</b> <span class="mut">· Aniversário Hoje</span>`;
+      return `<div class="row" style="padding:5px 0;${i?'border-top:1px solid #e3d0b4':''}"><div style="font-size:15px">${nome}</div>
+        ${u?`<a class="btn pri" style="padding:7px 12px;font-size:13px" target="_blank" rel="noopener" href="${u}" data-a="sent" data-id="aniv|${p.id}">Parabéns</a>`:''}</div>`;
+    }).join('')+'</div>';
+}
+function homeModHtml(mod){
+  return mod=='Fisio domiciliar'
+    ?'<span style="display:inline-block;background:#4a382a;color:#fff8ec;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:850">Fisio Domiciliar</span>'
+    :esc(mod);
+}
+inicio=function(){
+  fisioInit();v3init();
+  const d=new Date(),nt=pad(d.getHours())+':'+pad(d.getMinutes()),h0=d.getHours();
+  const nome=(S.prof.nome||'Ludimila').split(' ')[0],sd=h0<12?'Bom dia':h0<18?'Boa tarde':'Boa noite';
+  const hoje=homeItensHoje(),evos=ROLE=='sec'?[]:homeEvos();
+  const cob=finItems().filter(x=>!x.pago);
+  const cad=ACT0().filter(p=>cadMiss(p).length);
+  const outras=homeOutras();
+  const proximo=hoje.find(x=>x.t&&x.t>=nt);
+  let h=`<div class="top"><img class="logo" alt="LF Ludimila Fragnan" src="${LOGO}"></div>
+    <div class="greet">${sd}, ${esc(nome)}</div>
+    <p class="sub" style="text-align:center;text-transform:capitalize">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>`;
+  if(proximo){
+    h+=`<div class="card" style="background:var(--soft)"><div class="mut">Próximo atendimento · ${esc(proximo.t)}</div>
+      <div class="nm" style="font-size:20px;margin:3px 0">${esc(proximo.nome)} - ${homeModHtml(proximo.mod)}</div></div>`;
+  }else if(hoje.length){
+    h+=`<div class="card" style="background:var(--soft)"><div class="nm">Atendimentos de hoje concluídos</div>
+      <div class="mut">${hoje.length} atendimento(s) na agenda de hoje.</div></div>`;
+  }else{
+    h+=`<div class="card" style="background:var(--soft)"><div class="nm">Nenhum atendimento hoje</div>
+      <div class="mut">Aproveite para conferir as pendências abaixo.</div></div>`;
+  }
+  const tile=(sec,num,label)=>`<button class="tile" data-a="homesec" data-id="${sec}" style="margin:0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;padding:16px 10px;${homeSec==sec?'background:var(--soft);border-color:#987758':''}">
+    <b style="font-family:Georgia,serif;font-size:31px;line-height:1">${num}</b>
+    <span class="mut" style="text-align:center;line-height:1.35">${label}</span>
+    <span aria-hidden="true" style="font-size:15px;color:#987758;line-height:1">${homeSec==sec?'⌄':'⌵'}</span></button>`;
+  h+=homeAnivHtml();
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">';
+  h+=tile('hoje',hoje.length,'Atendimentos de Hoje');
+  if(ROLE!='sec')h+=tile('evo',evos.length,'Evoluções a Registrar');
+  h+=tile('cob',cob.length,'Cobranças Pendentes');
+  h+=tile('cad',cad.length,cad.length==1?'Cadastro Incompleto':'Cadastros Incompletos');
+  if(ROLE=='sec'&&outras.length)h+=tile('outras',outras.length,'Outras Pendências');
+  h+='</div>';
+  if(ROLE!='sec'&&outras.length){
+    h+=`<button class="tile" data-a="homesec" data-id="outras" style="margin-top:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:15px 10px;${homeSec=='outras'?'background:var(--soft);border-color:#987758':''}">
+      <b>Outras pendências</b><span class="mut" style="text-align:center">${outras.length} item(ns) para conferir</span>
+      <span aria-hidden="true" style="font-size:15px;color:#987758;line-height:1">${homeSec=='outras'?'⌄':'⌵'}</span></button>`;
+  }
+  const lista=(titulo,rows,vazio)=>`<h2 style="text-align:center">${titulo}</h2>`+(rows||`<div class="empty">${vazio}</div>`);
+  if(homeSec=='hoje'){
+    h+=lista('Atendimentos de Hoje',hoje.map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.t||'—')} · ${esc(x.nome)}</div><div class="mut" style="margin-top:4px">${homeModHtml(x.mod)}</div></div>
+      <button class="btn" data-a="goagenda">Agenda</button></div>`).join(''),'Nenhum atendimento hoje.');
+  }else if(homeSec=='evo'&&ROLE!='sec'){
+    h+=lista('Evoluções a Registrar',evos.map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.p.name)}</div><div class="mut" style="margin-top:4px">${esc(x.t)} · ${homeModHtml(x.mod)}</div></div>${x.acao}</div>`).join(''),
+      'Nenhuma evolução pendente hoje.');
+  }else if(homeSec=='cob'){
+    h+=lista('Cobranças Pendentes',cob.slice(0,12).map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.name)}</div><div class="mut">${esc(x.mod)} · ${esc(x.desc)} · <span class="val">${NUMF(x.valor,x.cur)}</span> · vence ${fmt(x.venc)}</div></div>
+      <button class="btn" data-a="gofin">Financeiro</button></div>`).join('')+(cob.length>12?`<p class="mut">e mais ${cob.length-12} cobrança(s) no Financeiro</p>`:''),
+      'Nenhuma cobrança pendente.');
+  }else if(homeSec=='cad'){
+    h+=lista('Cadastros Incompletos',cad.map(p=>`<div class="card row"><div>
+      <div class="nm">${esc(p.name)}</div><div class="mut">Falta: ${esc(cadMiss(p).join(', '))}</div></div>
+      <button class="btn pri" data-a="gocad" data-id="${p.id}">Completar</button></div>`).join(''),
+      'Nenhum cadastro incompleto.');
+  }else if(homeSec=='outras'){
+    h+=lista('Outras Pendências',outras.map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.titulo)}</div><div class="mut">${esc(x.sub)}</div></div>${x.acao||''}</div>`).join(''),
+      'Nenhuma outra pendência.');
+  }
+  let sh='';
+  if(fab=='menu')sh='<div class="sheet"><div><h2 style="margin-top:0">Ações rápidas</h2><button class="tile" data-a="fab" data-id="evo">Nova evolução</button><button class="tile" data-a="fab" data-id="ava">Nova avaliação</button><button class="tile" data-a="fabnew">Novo paciente</button><button class="btn" data-a="fab" data-id="">Fechar</button></div></div>';
+  else if(fab)sh=`<div class="sheet"><div><h2 style="margin-top:0">${fab=='evo'?'Evolução de quem?':'Avaliação de quem?'}</h2>${[...ACT()].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<button class="tile" data-a="fabpick" data-k="${fab}" data-id="${p.id}">${esc(p.name)}</button>`).join('')||'<div class="empty">Nenhum paciente ativo.</div>'}<button class="btn" data-a="fab" data-id="">Fechar</button></div></div>`;
+  return h+`<button class="fab" data-a="fab" data-id="menu" aria-label="Ações rápidas">+</button>`+sh;
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('[data-a="homesec"]'):null;if(!b)return;
+  homeSec=homeSec==b.dataset.id?'':b.dataset.id;render();
+});
+
+
+// ===== v20: tela inicial C seções recolhidas =====
+var homeStyle='A';
+const _inicioResumoA=inicio;
+inicio=function(){
+  if(homeStyle!='C')return _inicioResumoA();
+  fisioInit();v3init();
+  const d=new Date(),h0=d.getHours(),nome=(S.prof.nome||'Ludimila').split(' ')[0];
+  const sd=h0<12?'Bom dia':h0<18?'Boa tarde':'Boa noite';
+  const hoje=homeItensHoje(),evos=ROLE=='sec'?[]:homeEvos();
+  const cob=finItems().filter(x=>!x.pago),cad=ACT0().filter(p=>cadMiss(p).length),outras=homeOutras();
+  let h=`<div class="top"><img class="logo" alt="LF Ludimila Fragnan" src="${LOGO}"></div>
+    <div class="greet">${sd}, ${esc(nome)}</div>
+    <p class="sub" style="text-align:center;text-transform:capitalize">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>`;
+  const detalhe=sec=>{
+    if(sec=='hoje')return hoje.length?hoje.map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.t||'—')} · ${esc(x.nome)}</div><div class="mut" style="margin-top:4px">${homeModHtml(x.mod)}</div></div>
+      <button class="btn" data-a="goagenda">Agenda</button></div>`).join(''):'<div class="empty">Nenhum atendimento hoje.</div>';
+    if(sec=='evo')return evos.length?evos.map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.p.name)}</div><div class="mut" style="margin-top:4px">${esc(x.t)} · ${homeModHtml(x.mod)}</div></div>${x.acao}</div>`).join(''):'<div class="empty">Nenhuma evolução pendente hoje.</div>';
+    if(sec=='cob')return cob.length?cob.slice(0,12).map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.name)}</div><div class="mut">${esc(x.mod)} · ${esc(x.desc)} · <span class="val">${NUMF(x.valor,x.cur)}</span> · vence ${fmt(x.venc)}</div></div>
+      <button class="btn" data-a="gofin">Financeiro</button></div>`).join('')+(cob.length>12?`<p class="mut">e mais ${cob.length-12} cobrança(s) no Financeiro</p>`:''):'<div class="empty">Nenhuma cobrança pendente.</div>';
+    if(sec=='cad')return cad.length?cad.map(p=>`<div class="card row"><div>
+      <div class="nm">${esc(p.name)}</div><div class="mut">Falta: ${esc(cadMiss(p).join(', '))}</div></div>
+      <button class="btn pri" data-a="gocad" data-id="${p.id}">Completar</button></div>`).join(''):'<div class="empty">Nenhum cadastro incompleto.</div>';
+    return outras.length?outras.map(x=>`<div class="card row"><div>
+      <div class="nm">${esc(x.titulo)}</div><div class="mut">${esc(x.sub)}</div></div>${x.acao||''}</div>`).join(''):'<div class="empty">Nenhuma outra pendência.</div>';
+  };
+  const secao=(sec,titulo,sub)=>`<button class="tile" data-a="homesec" data-id="${sec}" style="margin-top:10px">
+      <span><b>${titulo}</b><span class="mut">${sub}</span></span>
+      <span aria-hidden="true" style="font-size:22px">${homeSec==sec?'⌄':'›'}</span></button>
+    ${homeSec==sec?detalhe(sec):''}`;
+  h+=homeAnivHtml();
+  h+=secao('hoje','Aulas e Atendimentos de Hoje',hoje.length+' no total');
+  if(ROLE!='sec')h+=secao('evo','Evoluções a Registrar',evos.length+' pendente(s)');
+  h+=secao('cob','Cobranças',cob.length+' pendente(s)');
+  h+=secao('cad','Cadastros Incompletos',cad.length+(cad.length==1?' paciente':' pacientes'));
+  if(outras.length)h+=secao('outras','Outras Pendências',outras.length+' item(ns) para conferir');
+  let sh='';
+  if(fab=='menu')sh='<div class="sheet"><div><h2 style="margin-top:0">Ações rápidas</h2><button class="tile" data-a="fab" data-id="evo">Nova evolução</button><button class="tile" data-a="fab" data-id="ava">Nova avaliação</button><button class="tile" data-a="fabnew">Novo paciente</button><button class="btn" data-a="fab" data-id="">Fechar</button></div></div>';
+  else if(fab)sh=`<div class="sheet"><div><h2 style="margin-top:0">${fab=='evo'?'Evolução de quem?':'Avaliação de quem?'}</h2>${[...ACT()].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<button class="tile" data-a="fabpick" data-k="${fab}" data-id="${p.id}">${esc(p.name)}</button>`).join('')||'<div class="empty">Nenhum paciente ativo.</div>'}<button class="btn" data-a="fab" data-id="">Fechar</button></div></div>`;
+  return h+`<button class="fab" data-a="fab" data-id="menu" aria-label="Ações rápidas">+</button>`+sh;
 };
 
 if(window.claude&&window.claude.use){ROLE='fisio';render();loadDb()}else fbBoot();
