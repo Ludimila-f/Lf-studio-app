@@ -602,7 +602,7 @@ function hoje(){const dt=new Date(AD+'T12:00:00'),dow=dt.getDay(),cap=S.cap||6,f
   if(fer)h+=`<div class="card" style="border-color:var(--acc);margin-top:12px"><b>${esc(fer.t)}: ${esc(fer.n)}</b><div class="mut">Sem aulas neste dia. Pelo contrato, não há reposição de aulas em feriados e pontos facultativos.</div><div class="acts"><button class="btn pri" data-a="fav">${fav?'Fechar lista':'Avisar alunos do dia'}</button><button class="btn del" data-a="frdel">Remover</button></div></div>`+(fav?(ACT().filter(p=>p.days.includes(dow)).map(p=>`<div class="card row"><span>${esc(p.name)}${p.time?' · '+esc(p.time):''}</span>${lkF(p)}</div>`).join('')||'<div class="empty">Nenhum aluno neste dia.</div>'):'');
   else h+=fform?`<div class="card" style="margin-top:12px"><label>Motivo</label><input id="fr-n" placeholder="Ex.: Natal, Corpus Christi"><label>Tipo</label>${selF('fr-t',['Feriado','Ponto facultativo'],'Feriado')}<div class="acts"><button class="btn pri" data-a="frsave">Marcar este dia</button><button class="btn" data-a="ffm">Cancelar</button></div></div>`:`<div class="acts"><button class="btn" data-a="ffm">Marcar feriado ou ponto facultativo</button></div>`;
   h+=Object.keys(G).length?Object.keys(G).map(k=>{const L=G[k],n=L.length;return `<h2>${k?esc(k):'Sem horário'} <span class="tag" style="font-family:system-ui;font-size:13px;${n>cap?'background:var(--bad);color:var(--accT)':''}">${n}/${cap}${n<cap?' · '+(cap-n)+' vaga(s) livre(s)':n>cap?' · acima do limite':' · lotado'}</span></h2>`+L.map(x=>{const p=x.p;if(x.x)return expCard(x.x);
-    if(x.r)return `<div class="card" style="border-left:6px solid var(--acc)"><div class="nm">${esc(p.name)} <span class="tag">Reposição</span></div><div class="acts"><button class="btn on" data-a="rpok" data-id="${x.r.id}">Compareceu</button><button class="btn del" data-a="rpdel" data-id="${x.r.id}">Cancelar</button></div></div>`;
+    if(x.r)return `<div class="card"><div class="nm">${esc(p.name)} <span class="tag">Reposição</span></div><div class="acts"><button class="btn on" data-a="rpok" data-id="${x.r.id}">Compareceu</button><button class="btn del" data-a="rpdel" data-id="${x.r.id}">Cancelar</button></div></div>`;
     const s=st(p.id,AD);return `<div class="card" style="${p.cor?'border-left:6px solid '+CORES[p.cor]:''}"><div class="nm">${esc(p.name)}${p.tipo&&p.tipo!='Aula'?` <span class="tag">${p.tipo}</span>`:''}${pend(p.id)?` <span class="tag">${pend(p.id)} a repor</span>`:''}</div><div class="acts"><button class="btn ${s=='presente'?'on':''}" data-a="mark" data-id="${p.id}" data-t="presente">Presente</button><button class="btn ${s=='falta'?'off':''}" data-a="mark" data-id="${p.id}" data-t="falta">Faltou</button>${waBtn(p,'Lembrar aula','')}</div></div>`}).join('')}).join(''):(fer?'':'<div class="empty">Nenhuma aula neste dia.</div>');
   if(nrep)h+=`<button class="tile" data-a="repl" style="margin-top:14px"><span><b>Reposições pendentes</b><span class="mut">${nrep} aluno(s)</span></span></button>`;
   h+='<h2>Lista de espera</h2>'+(S.wl.length?S.wl.map(w=>{const u=wa({phone:w.phone},mk('espera',{name:w.name,phone:w.phone,days:[],time:'',fee:'',due:0}));return `<div class="card row"><div><div class="nm">${esc(w.name)}</div><div class="mut">${esc(w.pref||'')}</div></div><span>${u?`<a class="btn" target="_blank" rel="noopener" href="${u}">Avisar vaga</a> `:''}<button class="btn del" data-a="wldel" data-id="${w.id}">Remover</button></span></div>`}).join(''):'<div class="empty">Ninguém na lista de espera.</div>');
@@ -733,7 +733,7 @@ function cadMiss(p){const m=[];if(!p.cpf)m.push('CPF');if(!p.bday)m.push('nascim
 function pausedOn(p,d){return !!(p.pausa&&p.pausa.de<=d&&d<=p.pausa.ate)}
 function pausaTab(p){const z=p.pausa;return z?`<div class="card"><b>Matrícula pausada</b><div class="mut">De ${fmt(z.de)} até ${fmt(z.ate)}. Durante a pausa o paciente não aparece na agenda, não gera cobrança nem reposição, e a vaga fica liberada.</div><div class="acts"><button class="btn del" data-a="pausaend" data-id="${p.id}">Encerrar a pausa</button></div></div>`:`<div class="card"><p class="mut">Use para férias ou matrícula trancada. Durante a pausa o paciente sai da agenda, não gera cobrança nem reposição, e a vaga fica liberada.</p><label>Início da pausa</label><input id="pz-de" type="date" value="${TODAY}"><label>Último dia da pausa</label><input id="pz-ate" type="date"><div class="acts"><button class="btn pri" data-a="pausasave" data-id="${p.id}">Pausar matrícula</button></div></div>`}
 function expUI(){return expf?`<div class="card"><label>Nome</label><input id="ex-n">${phoneField('ex','','WhatsApp')}<label>Data</label><input id="ex-d" type="date" value="${AD}"><label>Horário</label><input id="ex-t" type="time"><label>Moeda</label><select id="ex-c"><option value="BRL">Reais (R$)</option><option value="PYG">Guaranis (Gs)</option></select><label>Valor</label><input id="ex-v" type="number" inputmode="decimal" value="${esc(priceFor('Experimental','','BRL')||S.prof.expv||50)}"><div class="acts"><button class="btn pri" data-a="expsave">Agendar experimental</button><button class="btn" data-a="expf">Cancelar</button></div></div>`:`<div class="acts"><button class="btn" data-a="expf">+ Aula experimental</button></div>`}
-function expCard(x){return `<div class="card" style="border-left:6px solid var(--acc)"><div class="nm">${esc(x.name)} <span class="tag">Experimental</span></div><div class="mut">${NUMF(x.v,x.cur)} · ${x.pago?'Pago ('+esc(x.forma)+')':'A receber'}${x.st=='comp'?' · Compareceu':''}</div><div class="acts">${x.st!='comp'?`<button class="btn" data-a="expst" data-id="${x.id}">Compareceu</button>`:''}${x.pago?'':`<button class="btn" data-a="exppg" data-id="${x.id}" data-k="Pix">Pago no Pix</button><button class="btn" data-a="exppg" data-id="${x.id}" data-k="Dinheiro">Pago em dinheiro</button><button class="btn" data-a="exppg" data-id="${x.id}" data-k="Cartão">Pago no cartão</button>`}<button class="btn pri" data-a="expvira" data-id="${x.id}">Virou aluno</button><button class="btn del" data-a="expdes" data-id="${x.id}">Desistiu</button></div></div>`}
+function expCard(x){return `<div class="card"><div class="nm">${esc(x.name)} <span class="tag">Experimental</span></div><div class="mut">${NUMF(x.v,x.cur)} · ${x.pago?'Pago ('+esc(x.forma)+')':'A receber'}${x.st=='comp'?' · Compareceu':''}</div><div class="acts">${x.st!='comp'?`<button class="btn" data-a="expst" data-id="${x.id}">Compareceu</button>`:''}${x.pago?'':`<button class="btn" data-a="exppg" data-id="${x.id}" data-k="Pix">Pago no Pix</button><button class="btn" data-a="exppg" data-id="${x.id}" data-k="Dinheiro">Pago em dinheiro</button><button class="btn" data-a="exppg" data-id="${x.id}" data-k="Cartão">Pago no cartão</button>`}<button class="btn pri" data-a="expvira" data-id="${x.id}">Virou aluno</button><button class="btn del" data-a="expdes" data-id="${x.id}">Desistiu</button></div></div>`}
 function expResumo(){const m=MES(),L=(S.exp||[]).filter(x=>x.d.slice(0,7)==m&&x.st!='desistiu');if(!L.length)return'';const cs=['BRL','PYG'].filter(c=>L.some(x=>(x.cur=='PYG'?'PYG':'BRL')==c)),sm=(c,fn)=>L.filter(x=>(x.cur=='PYG'?'PYG':'BRL')==c&&fn(x)).reduce((s,x)=>s+ +x.v,0),rec=cs.map(c=>NUMF(sm(c,x=>x.pago),c)).join(' + '),rcv=cs.map(c=>NUMF(sm(c,x=>!x.pago),c)).join(' + ');return `<h2>Aulas experimentais</h2><div class="card"><div class="row"><span>No mês</span><b>${L.length}</b></div><div class="row"><span>Recebido</span><b>${rec}</b></div><div class="row"><span>A receber</span><b>${rcv}</b></div></div>`}
 function extrasV7(){let h='';const inc=ACT0().filter(p=>cadMiss(p).length);
   if(inc.length){h+='<h2>Cadastros incompletos</h2>'+inc.slice(0,5).map(p=>`<div class="card row"><div><div class="nm">${esc(p.name)}</div><div class="mut">Falta: ${esc(cadMiss(p).join(', '))}</div></div><button class="btn pri" data-a="gocad" data-id="${p.id}">Completar</button></div>`).join('')+(inc.length>5?`<p class="mut">e mais ${inc.length-5} cadastro(s)</p>`:'')}
@@ -802,18 +802,18 @@ function pkgUsed(x){return sessDePlan(x).filter(s=>s.status=='presente').length}
 function pkgLeft(x){return Math.max(0,(+x.pkgTotal||0)-pkgUsed(x))}
 function planResumo(p,x){
   const dias=(x.days||[]).map(d=>DIAS[d]).join(', ');
-  let s=[x.mod,x.status||'Ativo',dias,x.time?x.time+' · '+(x.dur||50)+' min':'',x.travel?'+ '+x.travel+' min deslocamento':'',planLocal(p,x)].filter(Boolean).join(' · ');
+  let s=[x.mod,x.status||'Ativo',dias,x.time?x.time+' · '+(x.mod=='Pilates no studio'?45:50)+' min':'',x.travel?'+ '+x.travel+' min deslocamento':'',planLocal(p,x)].filter(Boolean).join(' · ');
   if(x.charge=='Pacote de sessões')s+=' · Pacote: '+pkgUsed(x)+'/'+(+x.pkgTotal||0)+' sessões ('+pkgLeft(x)+' restantes)';
   else if(x.charge)s+=' · '+(x.charge=='Sessão avulsa'?'Por atendimento':x.charge)+(+x.fee>0?' · '+NUMF(x.fee,x.cur||'BRL'):'');
   return s;
 }
 function conflitos(x,ignoreId){
   const out=[];if(!x.time||!(x.days||[]).length)return out;
-  const ini=minT(x.time),fim=ini+(+x.dur||50)+(+x.travel||0);
+  const ini=minT(x.time),fim=ini+(x.mod=='Pilates no studio'?45:50)+(+x.travel||0);
   ACT0().forEach(p=>{if(p.time&&(p.days||[]).some(d=>x.days.includes(d))){
-    const a=minT(p.time),b=a+60;if(ini<b&&a<fim)out.push(p.name+' ('+(p.serv||'Pilates')+' '+p.time+')')}});
+    const a=minT(p.time),b=a+(p.serv=='Fisioterapia'?50:45);if(ini<b&&a<fim)out.push(p.name+' ('+(p.serv||'Pilates')+' '+p.time+')')}});
   S.planos.forEach(y=>{if(y.id==ignoreId||y.status=='Alta'||y.status=='Encerrado'||!y.time)return;
-    if((y.days||[]).some(d=>x.days.includes(d))){const a=minT(y.time),b=a+(+y.dur||50)+(+y.travel||0);
+    if((y.days||[]).some(d=>x.days.includes(d))){const a=minT(y.time),b=a+(y.mod=='Pilates no studio'?45:50)+(+y.travel||0);
       if(ini<b&&a<fim){const p=P(y.p);out.push((p?p.name:'Paciente')+' ('+y.mod+' '+y.time+')')}}});
   return [...new Set(out)];
 }
@@ -891,13 +891,13 @@ function atendTab(p){
   const msgValores='Sobre os valores do atendimento domiciliar, trabalho com algumas opções de frequência, assim conseguimos encontrar a melhor forma de acompanhamento para você.\n\n• 1 vez por semana: '+fmtV(prV('fd-s1')||200)+' por atendimento ('+fmtV(prV('fd-m1')||800)+' mensais).\n\n• 2 vezes por semana: '+fmtV(prV('fd-s2')||190)+' por atendimento ('+fmtV(prV('fd-m2')||1520)+' mensais).\n\n• 3 vezes por semana: '+fmtV(prV('fd-s3')||180)+' por atendimento ('+fmtV(prV('fd-m3')||2160)+' mensais).\n\nConforme aumenta a frequência dos atendimentos, consigo oferecer uma condição melhor no valor de cada sessão.\n\nA ideia é proporcionar um acompanhamento individualizado, com toda a atenção e cuidado necessários, no conforto da sua casa. 😊';
   let h='<p class="mut">Um prontuário só, com quantos atendimentos precisar: Pilates no studio, Fisio na clínica e Fisio domiciliar, cada um com agenda, local e cobrança próprios.</p>'
     +(wa(p,msgValores)?`<div class="acts" style="margin-top:0"><a class="btn" target="_blank" rel="noopener" href="${wa(p,msgValores)}">Enviar valores do domiciliar no WhatsApp</a></div>`:'');
-  if(p.serv||(p.days||[]).length||+p.fee>0)h+=`<div class="card" style="border-left:6px solid #b07a45"><div class="nm">Cadastro principal · ${esc(p.serv||'Pilates')}</div><div class="mut">${(p.days||[]).map(d=>DIAS[d]).join(', ')}${p.time?' · '+esc(p.time):''}${+p.fee>0?' · '+MOP(p):''}</div><div class="mut">Este é o plano que já existia no cadastro. Para Fisio, adicione um atendimento abaixo.</div></div>`;
+  if(p.serv||(p.days||[]).length||+p.fee>0)h+=`<div class="card"><div class="nm">Cadastro principal · ${esc(p.serv||'Pilates')}</div><div class="mut">${(p.days||[]).map(d=>DIAS[d]).join(', ')}${p.time?' · '+esc(p.time):''}${+p.fee>0?' · '+MOP(p):''}</div><div class="mut">Este é o plano que já existia no cadastro. Para Fisio, adicione um atendimento abaixo.</div></div>`;
   h+=planosDe(p).map(x=>{
     const addr=planLocal(p,x),mapa=x.mod=='Fisio domiciliar'&&addr?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}">Abrir no mapa</a>`:'';
     const msg='Oii, '+first(p)+'! Confirmando seu atendimento de '+x.mod.toLowerCase()+(x.time?' às '+x.time:'')+(x.mod=='Fisio domiciliar'?' na sua casa':'')+'. Qualquer imprevisto, me avise. Obrigada!';
     const w=wa(p,msg)?`<a class="btn" target="_blank" rel="noopener" href="${wa(p,msg)}">Confirmar no WhatsApp</a>`:'';
     const ult=sessDePlan(x).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,5);
-    return `<div class="card" style="border-left:6px solid ${MODCOR[x.mod]||'var(--acc)'}"><div class="nm">${esc(x.mod)} <span class="tag">${esc(x.status||'Ativo')}</span></div>
+    return `<div class="card"><div class="nm">${esc(x.mod)} <span class="tag">${esc(x.status||'Ativo')}</span></div>
     <div class="mut">${esc(planResumo(p,x))}</div>
     ${x.ref?`<div class="mut">Referência: ${esc(x.ref)}</div>`:''}${x.resp?`<div class="mut">Responsável/cuidador: ${esc(x.resp)}</div>`:''}${x.obs?`<div>${esc(x.obs)}</div>`:''}
     ${ult.length?'<div class="mut" style="margin-top:8px">Últimas sessões: '+ult.map(s=>fmt(s.d)+' '+({presente:'presente',falta:'faltou',cancelada:'cancelada',agendada:'agendada'}[s.status]||s.status)).join(' · ')+'</div>':''}
@@ -931,9 +931,9 @@ function ocorrencias(d){
     const avulsas=S.sessoes.filter(s=>s.plan==x.id&&s.d==d&&s.oneoff);
     if((x.days||[]).includes(dow)&&x.time){
       const s=S.sessoes.find(s=>s.plan==x.id&&s.d==d&&!s.oneoff);
-      out.push({p,x,s,t:(s&&s.t)||x.time,dur:(s&&s.dur)||x.dur||50,travel:(s&&s.travel!=null)?s.travel:(x.travel||0),status:s?s.status:'agendada'});
+      out.push({p,x,s,t:(s&&s.t)||x.time,dur:x.mod=='Pilates no studio'?45:50,travel:(s&&s.travel!=null)?s.travel:(x.travel||0),status:s?s.status:'agendada'});
     }
-    avulsas.forEach(s=>out.push({p,x,s,t:s.t||x.time||'',dur:s.dur||x.dur||50,travel:s.travel||0,status:s.status||'agendada',oneoff:true}));
+    avulsas.forEach(s=>out.push({p,x,s,t:s.t||x.time||'',dur:x.mod=='Pilates no studio'?45:50,travel:s.travel||0,status:s.status||'agendada',oneoff:true}));
   });
   return out.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
 }
@@ -951,7 +951,7 @@ function agendaFisioHtml(){
     const msg='Oii, '+first(o.p)+'! Confirmando seu atendimento de '+o.x.mod.toLowerCase()+' hoje às '+o.t+(o.x.mod=='Fisio domiciliar'?' na sua casa':'')+'. Qualquer imprevisto, me avise. Obrigada!';
     const w=wa(o.p,msg)?`<a class="btn" target="_blank" rel="noopener" href="${wa(o.p,msg)}">WhatsApp</a>`:'';
     const key=o.x.id+'|'+AD+'|'+(o.oneoff?o.s.id:'fixa');
-    return `<div class="card" style="border-left:6px solid ${MODCOR[o.x.mod]||'var(--acc)'}">
+    return `<div class="card">
     <div class="nm">${esc(o.t)}–${fim} · ${esc(o.p.name)} <span class="tag">${esc(o.x.mod)}</span>${o.oneoff?' <span class="tag">Avulsa/remarcada</span>':''}</div>
     <div class="mut">${esc(addr)}${o.travel?' · + '+o.travel+' min de deslocamento (livre às '+hhmm(minT(o.t)+(+o.dur||50)+(+o.travel||0))+')':''}${o.x.charge=='Pacote de sessões'?' · Pacote: '+pkgLeft(o.x)+' restante(s)':''}</div>
     ${o.s&&o.s.obs?`<div class="mut">${esc(o.s.obs)}</div>`:''}
@@ -1032,7 +1032,7 @@ document.addEventListener('click',e=>{
     const p=P(id);if(!p)return;
     const x=planForm=='new'?{id:Date.now(),p:p.id}:planoById(planForm);if(!x)return;
     Object.assign(x,{mod:g('fp-mod'),status:g('fp-status'),days:[...document.querySelectorAll('.fp-day:checked')].map(v=>+v.value),
-      time:g('fp-time'),dur:+g('fp-dur')||50,travel:+g('fp-travel')||0,local:g('fp-local').trim(),addr:g('fp-addr').trim(),
+      time:g('fp-time'),dur:g('fp-mod')=='Pilates no studio'?45:50,travel:+g('fp-travel')||0,local:g('fp-local').trim(),addr:g('fp-addr').trim(),
       ref:g('fp-ref').trim(),resp:g('fp-resp').trim(),charge:g('fp-charge'),cur:g('fp-cur')||'BRL',fee:+g('fp-fee')||0,
       pkgQtd:+g('fp-pkgqtd')||10,due:+g('fp-due')||0,pag:g('fp-pag'),d1:g('fp-d1')||TODAY,obs:g('fp-obs').trim()});
     if(!x.fee){
@@ -1060,12 +1060,12 @@ document.addEventListener('click',e=>{
     save();render();return}
   if(a=='sesssave'){const x=planoById(id);if(!x)return;const d=g('fs-d'),t=g('fs-t');
     if(!d||!t){alert('Informe data e horário da sessão.');return}
-    S.sessoes.push({id:Date.now(),p:x.p,plan:x.id,d,t,dur:+g('fs-dur')||x.dur||50,travel:+g('fs-travel')||0,obs:g('fs-obs').trim(),status:'agendada',oneoff:true});
+    S.sessoes.push({id:Date.now(),p:x.p,plan:x.id,d,t,dur:x.mod=='Pilates no studio'?45:50,travel:+g('fs-travel')||0,obs:g('fs-obs').trim(),status:'agendada',oneoff:true});
     sessForm=null;save();render();return}
   if(a=='fsmark'){
     const parts=String(id).split('|'),x=planoById(+parts[0]),d=parts[1],ref=parts[2],t=b.dataset.t;if(!x)return;
     let s=ref=='fixa'?S.sessoes.find(y=>y.plan==x.id&&y.d==d&&!y.oneoff):S.sessoes.find(y=>y.id==ref);
-    if(!s){s={id:Date.now(),p:x.p,plan:x.id,d,t:x.time,dur:x.dur||50,travel:x.travel||0,status:'agendada'};S.sessoes.push(s)}
+    if(!s){s={id:Date.now(),p:x.p,plan:x.id,d,t:x.time,dur:x.mod=='Pilates no studio'?45:50,travel:x.travel||0,status:'agendada'};S.sessoes.push(s)}
     const novo=s.status==t?'agendada':t;
     if(novo=='presente'&&x.charge=='Pacote de sessões'&&pkgLeft(x)<=0&&s.status!='presente')
       if(!confirm('O pacote já acabou. Marcar presença mesmo assim? Depois renove o pacote no cadastro da paciente.'))return;
@@ -1133,7 +1133,7 @@ function fichaTab(p){
   let h=`<p class="mut">Cada local tem a sua ficha separada: avaliação, evoluções, escalas e alta daquela modalidade. A agenda continua junta, com aviso de conflito de horários entre todos os locais.</p><div class="acts" style="margin-top:0">${chips}</div>`;
   if(sel){
     const info=(S.fisioCli.info||{})[sel.id]||{};
-    h+=`<div class="card" style="border-left:6px solid ${MODCOR[sel.mod]||'var(--acc)'}"><div class="nm">Ficha · ${esc(sel.mod)}</div><div class="mut">${esc(planResumo(p,sel))}</div>
+    h+=`<div class="card"><div class="nm">Ficha · ${esc(sel.mod)}</div><div class="mut">${esc(planResumo(p,sel))}</div>
     ${sel.ref?`<div class="mut">Referência: ${esc(sel.ref)}</div>`:''}${sel.resp?`<div class="mut">Responsável/cuidador: ${esc(sel.resp)}</div>`:''}
     ${ROLE!='sec'&&info.diag?`<div class="mut">Encaminhamento/diagnóstico: ${esc(info.diag)}</div>`:''}
     ${ROLE!='sec'&&info.obj?`<div class="mut">Objetivo: ${esc(info.obj)}</div>`:''}</div>`;
@@ -1330,7 +1330,7 @@ function homeModsHtml(){
   const occ=ocorrencias(TODAY);
   const card=(mod,titulo,sub)=>{
     const pacientes=S.p.filter(p=>!p.arq&&modsDoPaciente(p).includes(mod)).length;
-    return `<button class="tile" data-a="homemod" data-id="${mod}" style="border-left:6px solid ${MODCOR[mod]||'var(--acc)'}">
+    return `<button class="tile" data-a="homemod" data-id="${mod}">
       <span><b>${titulo}</b><span class="mut">${sub} · ${pacientes} paciente(s) ativo(s)</span></span>
       <span aria-hidden="true" style="font-size:22px">›</span></button>`;
   };
@@ -1437,6 +1437,323 @@ document.addEventListener('click',e=>{
   }
   else if(a=='tab'&&b.dataset.id=='msg'){maisSec=null}
 });
+
+
+
+// ===== v15: agenda limpa, períodos discretos e cores fortes removidas =====
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+    .periodo-lf{display:flex;align-items:center;gap:8px;margin:18px 0 8px;color:var(--mut);font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+    .periodo-lf:after{content:"";flex:1;height:1px;background:#987758;opacity:.65}
+    .ag-row{display:flex;gap:11px;align-items:flex-start}
+    .ag-time{flex:0 0 58px;line-height:1.05}
+    .ag-time b{font-size:15px}
+    .ag-time span{display:block;font-size:10px;color:var(--mut);margin-top:2px}
+    .ag-main{flex:1;min-width:0}
+    .ag-meta{flex:0 0 auto;font-size:11px;color:var(--mut);font-weight:750;text-align:right}
+    .ag-person{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+    .ag-person .acts{margin:0;flex-wrap:nowrap}
+    .ag-person .btn{min-height:34px;padding:6px 9px;font-size:13px}
+    @media(max-width:420px){.ag-person{align-items:flex-start;flex-direction:column}.ag-person .acts{flex-wrap:wrap}}
+  `;
+  document.head.appendChild(st);
+})();
+
+const HORAS_LF=['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+const durPadraoLF=mod=>(mod=='Pilates no studio'||mod=='Pilates')?45:50;
+function horaSelectLF(id,val){
+  const vals=HORAS_LF.slice();
+  if(val&&!vals.includes(val))vals.push(val);
+  vals.sort();
+  return `<select id="${id}"><option value="" ${!val?'selected':''}>Sem horário</option>`+
+    vals.map(h=>`<option value="${h}" ${val==h?'selected':''}>${h}</option>`).join('')+'</select>';
+}
+function periodoLF(t){
+  if(!t)return 'Sem horário';
+  const h=+String(t).slice(0,2);
+  return h<12?'Matutino':h<18?'Vespertino':'Noturno';
+}
+function periodoHeadLF(nome){return `<div class="periodo-lf"><span>${nome}</span></div>`}
+
+// Cadastro principal: horário sempre em hora redonda e sem campo de cor.
+const _cadFields15=cadFields;
+cadFields=function(p){
+  let h=_cadFields15(p);
+  h=h.replace(/<label>Cor na agenda<\/label><select id="e-cor"[^>]*>.*?<\/select>/,'');
+  h=h.replace(/<label>Horário<\/label><input id="e-time"[^>]*>/,
+    `<label>Horário</label>${horaSelectLF('e-time',p&&p.time)}`);
+  return h;
+};
+
+// Atendimento/plano: horário redondo e duração padrão conforme a modalidade.
+const _planFormHtml15=planFormHtml;
+planFormHtml=function(p){
+  const x=planForm=='new'?null:planoById(planForm);
+  const mod=x?x.mod:'Fisio domiciliar';
+  let h=_planFormHtml15(p);
+  h=h.replace(/<label>Horário<\/label><input id="fp-time"[^>]*>/,
+    `<label>Horário</label>${horaSelectLF('fp-time',x&&x.time)}`);
+  h=h.replace(/<label>Duração \(min\)<\/label><input id="fp-dur"[^>]*>/,
+    `<label>Duração (min)</label><input id="fp-dur" type="number" value="${durPadraoLF(mod)}" readonly>`);
+  return h;
+};
+const _sessFormHtml15=sessFormHtml;
+sessFormHtml=function(p,x){
+  let h=_sessFormHtml15(p,x);
+  h=h.replace(/<label>Horário<\/label><input id="fs-t"[^>]*>/,
+    `<label>Horário</label>${horaSelectLF('fs-t',x&&x.time)}`);
+  h=h.replace(/<label>Duração \(min\)<\/label><input id="fs-dur"[^>]*>/,
+    `<label>Duração (min)</label><input id="fs-dur" type="number" value="${durPadraoLF(x&&x.mod)}" readonly>`);
+  return h;
+};
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.id=='fp-mod'){
+    const d=document.getElementById('fp-dur');
+    if(d)d.value=durPadraoLF(e.target.value);
+  }
+});
+
+// Experimental e reposição também começam em hora redonda.
+const _expUI15=expUI;
+expUI=function(){
+  return _expUI15().replace(/<label>Horário<\/label><input id="ex-t"[^>]*>/,
+    `<label>Horário</label>${horaSelectLF('ex-t','')}`);
+};
+const _replView15=replView;
+replView=function(){
+  return _replView15().replace(/<label>Horário<\/label><input id="rp-t"[^>]*>/,
+    `<label>Horário</label>${horaSelectLF('rp-t','')}`);
+};
+
+// Aba Atender limpa, sem barrinhas coloridas.
+homeModsHtml=function(){
+  fisioInit();
+  const dow=new Date().getDay();
+  const hojePilates=ACT().filter(p=>p.days.includes(dow)).length;
+  const occ=ocorrencias(TODAY);
+  const card=(mod,titulo,sub)=>{
+    const pacientes=S.p.filter(p=>!p.arq&&modsDoPaciente(p).includes(mod)).length;
+    return `<button class="tile" data-a="homemod" data-id="${mod}">
+      <span><b>${titulo}</b><span class="mut">${sub} · ${pacientes} paciente(s) ativo(s)</span></span>
+      <span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  };
+  return `<h2>Onde você vai atender?</h2>
+  ${card('Pilates no studio','Pilates no studio',hojePilates+' aula(s) hoje')}
+  ${card('Fisio na clínica','Fisio na clínica',occ.filter(o=>o.x.mod=='Fisio na clínica').length+' atendimento(s) hoje')}
+  ${card('Fisio domiciliar','Fisio domiciliar',occ.filter(o=>o.x.mod=='Fisio domiciliar').length+' atendimento(s) hoje')}
+  <p class="mut">Toque em uma modalidade para ver só os pacientes daquele local. A agenda continua junta, com aviso de conflito entre todos os locais.</p>`;
+};
+atenderView=function(){
+  fisioInit();
+  const dow=new Date().getDay();
+  const itens=[];
+  ACT().filter(p=>p.days.includes(dow)).forEach(p=>itens.push({
+    t:p.time||'',dur:p.serv=='Fisioterapia'?50:45,nome:p.name,
+    sub:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio'
+  }));
+  ocorrencias(TODAY).filter(o=>o.status!='cancelada').forEach(o=>itens.push({
+    t:o.t||'',dur:durPadraoLF(o.x.mod),nome:o.p.name,
+    sub:o.x.mod+' · '+planLocal(o.p,o.x)
+  }));
+  itens.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
+  const linha=o=>`<div class="card"><div class="ag-row">
+    <div class="ag-time"><b>${esc(o.t||'—')}</b>${o.t?`<span>até ${hhmm(minT(o.t)+o.dur)}</span>`:''}</div>
+    <div class="ag-main"><div class="nm">${esc(o.sub)}</div><div class="mut">${esc(o.nome)}</div></div>
+    <div class="ag-meta">${o.dur} min</div></div></div>`;
+  return `<h1>Atender</h1><p class="sub">Escolha onde você vai atender. A agenda continua junta, com aviso de conflito entre todos os locais.</p>`
+    +homeModsHtml().replace('<h2>Onde você vai atender?</h2>','')
+    +'<h2>Hoje</h2>'
+    +(itens.length?itens.map(linha).join(''):'<div class="empty">Nenhum atendimento hoje.</div>');
+};
+
+// Agenda integrada e limpa: período só separa; local aparece escrito.
+hoje=function(){
+  fisioInit();
+  const dt=new Date(AD+'T12:00:00'),dow=dt.getDay(),cap=S.cap||6,fer=S.fer.find(f=>f.d==AD);
+  const itens=[],individuais=[];
+
+  if(!fer){
+    const grupos={};
+    ACT0().filter(p=>!pausedOn(p,AD)&&(p.days||[]).includes(dow)).forEach(p=>{
+      const mod=p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio';
+      const item={kind:'main',p,t:p.time||'',dur:durPadraoLF(mod),mod};
+      individuais.push(item);
+      if(mod=='Pilates no studio'){
+        const k=item.t||'sem-horario';
+        if(!grupos[k]){
+          grupos[k]={kind:'grupo',t:item.t,dur:45,mod,ps:[]};
+          itens.push(grupos[k]);
+        }
+        grupos[k].ps.push(p);
+      }else itens.push(item);
+    });
+    (S.exp||[]).filter(x=>x.d==AD&&x.st!='desistiu').forEach(x=>{
+      const item={kind:'exp',x,t:x.t||'',dur:45,mod:'Pilates no studio'};
+      itens.push(item);individuais.push(item);
+    });
+    repAg().filter(r=>r.d==AD).forEach(r=>{
+      const p=P(r.p);if(!p)return;
+      const item={kind:'rep',p,r,t:r.t||'',dur:45,mod:'Pilates no studio'};
+      itens.push(item);individuais.push(item);
+    });
+  }
+
+  ocorrencias(AD).forEach(o=>{
+    const item={kind:'plan',o,p:o.p,x:o.x,t:o.t||'',dur:durPadraoLF(o.x.mod),travel:+o.travel||0,mod:o.x.mod};
+    itens.push(item);individuais.push(item);
+  });
+
+  itens.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99')||a.mod.localeCompare(b.mod));
+
+  const conflitos=[];
+  individuais.forEach((a,i)=>{
+    if(!a.t)return;
+    const ai=minT(a.t),af=ai+a.dur+(+a.travel||0);
+    individuais.slice(i+1).forEach(b=>{
+      if(!b.t)return;
+      if(a.mod=='Pilates no studio'&&b.mod=='Pilates no studio')return;
+      const bi=minT(b.t),bf=bi+b.dur+(+b.travel||0);
+      if(ai<bf&&bi<af){
+        const na=a.p?a.p.name:a.x.name,nb=b.p?b.p.name:b.x.name;
+        conflitos.push(na+' × '+nb+' ('+a.t+')');
+      }
+    });
+  });
+
+  const lkF=p=>{FX={data:fmt(AD),motivo:fer?fer.n:''};const u=wa(p,mk('fer',p));
+    return u?`<a class="btn" target="_blank" rel="noopener" href="${u}">Avisar</a>`:'<span class="mut">Sem telefone</span>'};
+
+  let h=`<h1>Agenda</h1><div class="row" style="margin:6px 0 4px;flex-wrap:nowrap">
+    <button class="btn" data-a="adgo" data-id="-1">‹</button>
+    <div style="text-align:center"><b style="text-transform:capitalize">${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>
+    ${AD==TODAY?'<div class="mut">Hoje</div>':'<div><button class="btn" data-a="adgo" data-id="0" style="min-height:32px;padding:4px 12px">Voltar para hoje</button></div>'}</div>
+    <button class="btn" data-a="adgo" data-id="1">›</button></div>
+    <label>Vagas por horário (limite de alunos por aula)</label>
+    <input id="cap" type="number" min="1" inputmode="numeric" value="${cap}">`;
+
+  if(fer){
+    h+=`<div class="card" style="margin-top:12px"><b>${esc(fer.t)}: ${esc(fer.n)}</b>
+      <div class="mut">Sem aulas neste dia. Pelo contrato, não há reposição de aulas em feriados e pontos facultativos.</div>
+      <div class="acts"><button class="btn pri" data-a="fav">${fav?'Fechar lista':'Avisar alunos do dia'}</button>
+      <button class="btn del" data-a="frdel">Remover</button></div></div>`
+      +(fav?(ACT().filter(p=>(p.days||[]).includes(dow)).map(p=>
+        `<div class="card row"><span>${esc(p.name)}${p.time?' · '+esc(p.time):''}</span>${lkF(p)}</div>`).join('')
+        ||'<div class="empty">Nenhum aluno neste dia.</div>'):'');
+  }else{
+    h+=fform?`<div class="card" style="margin-top:12px"><label>Motivo</label>
+      <input id="fr-n" placeholder="Ex.: Natal, Corpus Christi"><label>Tipo</label>
+      ${selF('fr-t',['Feriado','Ponto facultativo'],'Feriado')}
+      <div class="acts"><button class="btn pri" data-a="frsave">Marcar este dia</button>
+      <button class="btn" data-a="ffm">Cancelar</button></div></div>`
+      :`<div class="acts"><button class="btn" data-a="ffm">Marcar feriado ou ponto facultativo</button></div>`;
+  }
+
+  if(conflitos.length){
+    h+=`<div class="card" style="border-color:var(--bad);margin-top:12px"><b>⚠ Conflito de horário</b>
+      <div class="mut">${esc([...new Set(conflitos)].join(' · '))}. Confira duração e deslocamento.</div></div>`;
+  }
+
+  const cabecalho=(item,meta)=>`<div class="ag-row">
+    <div class="ag-time"><b>${esc(item.t||'—')}</b>${item.t?`<span>até ${hhmm(minT(item.t)+item.dur)}</span>`:''}</div>
+    <div class="ag-main"><div class="nm">${esc(item.mod)}</div></div>
+    <div class="ag-meta">${meta}</div></div>`;
+
+  const botoesMain=p=>{
+    const s=st(p.id,AD);
+    return `<div class="acts">
+      <button class="btn ${s=='presente'?'on':''}" data-a="mark" data-id="${p.id}" data-t="presente">Presente</button>
+      <button class="btn ${s=='falta'?'off':''}" data-a="mark" data-id="${p.id}" data-t="falta">Faltou</button>
+      ${waBtn(p,'Lembrar aula','')}</div>`;
+  };
+
+  const card=item=>{
+    if(item.kind=='grupo'){
+      const n=item.ps.length;
+      return `<div class="card">${cabecalho(item,n+'/'+cap)}
+        ${item.ps.map(p=>`<div class="ag-person"><div><b>${esc(p.name)}</b>
+          ${p.tipo&&p.tipo!='Aula'?` <span class="tag">${esc(p.tipo)}</span>`:''}
+          ${pend(p.id)?` <span class="tag">${pend(p.id)} a repor</span>`:''}</div>
+          ${botoesMain(p)}</div>`).join('')}</div>`;
+    }
+    if(item.kind=='main'){
+      const p=item.p;
+      return `<div class="card">${cabecalho(item,item.dur+' min')}
+        <div class="mut" style="margin-top:6px">${esc(p.name)}
+        ${p.tipo&&p.tipo!='Aula'?' · '+esc(p.tipo):''}${pend(p.id)?' · '+pend(p.id)+' a repor':''}</div>
+        ${botoesMain(p)}</div>`;
+    }
+    if(item.kind=='plan'){
+      const o=item.o,p=item.p,x=item.x,addr=planLocal(p,x);
+      const mapa=x.mod=='Fisio domiciliar'&&addr?
+        `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}">Mapa</a>`:'';
+      const msg='Oii, '+first(p)+'! Confirmando seu atendimento de '+x.mod.toLowerCase()+' hoje às '+o.t+
+        (x.mod=='Fisio domiciliar'?' na sua casa':'')+'. Qualquer imprevisto, me avise. Obrigada!';
+      const w=wa(p,msg)?`<a class="btn" target="_blank" rel="noopener" href="${wa(p,msg)}">WhatsApp</a>`:'';
+      const key=x.id+'|'+AD+'|'+(o.oneoff?o.s.id:'fixa');
+      return `<div class="card">${cabecalho(item,item.dur+' min')}
+        <div class="mut" style="margin-top:6px">${esc(p.name)} · ${esc(addr)}
+        ${o.oneoff?' · Avulsa/remarcada':''}
+        ${item.travel?' · + '+item.travel+' min de deslocamento (livre às '+hhmm(minT(item.t)+item.dur+item.travel)+')':''}
+        ${x.charge=='Pacote de sessões'?' · Pacote: '+pkgLeft(x)+' restante(s)':''}</div>
+        ${o.s&&o.s.obs?`<div class="mut">${esc(o.s.obs)}</div>`:''}
+        <div class="acts">
+          <button class="btn ${o.status=='presente'?'on':''}" data-a="fsmark" data-id="${key}" data-t="presente">Presente</button>
+          <button class="btn ${o.status=='falta'?'off':''}" data-a="fsmark" data-id="${key}" data-t="falta">Faltou</button>
+          <button class="btn ${o.status=='cancelada'?'off':''}" data-a="fsmark" data-id="${key}" data-t="cancelada">Cancelada</button>
+          ${mapa}${w}
+          ${o.status=='presente'&&ROLE!='sec'?`<button class="btn pri" data-a="fsievo" data-id="${x.id}">Registrar evolução</button>`:''}
+          <button class="btn" data-a="fsopen" data-id="${p.id}">Abrir paciente</button>
+        </div></div>`;
+    }
+    if(item.kind=='exp'){
+      const x=item.x;
+      return `<div class="card">${cabecalho({...item,mod:'Pilates experimental'},'45 min')}
+        <div class="mut" style="margin-top:6px">${esc(x.name)} · ${NUMF(x.v,x.cur)} · ${x.pago?'Pago ('+esc(x.forma)+')':'A receber'}${x.st=='comp'?' · Compareceu':''}</div>
+        <div class="acts">${x.st!='comp'?`<button class="btn" data-a="expst" data-id="${x.id}">Compareceu</button>`:''}
+        ${x.pago?'':`<button class="btn" data-a="exppg" data-id="${x.id}" data-k="Pix">Pago no Pix</button>
+        <button class="btn" data-a="exppg" data-id="${x.id}" data-k="Dinheiro">Pago em dinheiro</button>
+        <button class="btn" data-a="exppg" data-id="${x.id}" data-k="Cartão">Pago no cartão</button>`}
+        <button class="btn pri" data-a="expvira" data-id="${x.id}">Virou aluno</button>
+        <button class="btn del" data-a="expdes" data-id="${x.id}">Desistiu</button></div></div>`;
+    }
+    if(item.kind=='rep'){
+      return `<div class="card">${cabecalho({...item,mod:'Pilates · Reposição'},'45 min')}
+        <div class="mut" style="margin-top:6px">${esc(item.p.name)}</div>
+        <div class="acts"><button class="btn on" data-a="rpok" data-id="${item.r.id}">Compareceu</button>
+        <button class="btn del" data-a="rpdel" data-id="${item.r.id}">Cancelar</button></div></div>`;
+    }
+    return '';
+  };
+
+  if(itens.length){
+    ['Matutino','Vespertino','Noturno','Sem horário'].forEach(periodo=>{
+      const lista=itens.filter(item=>periodoLF(item.t)==periodo);
+      if(lista.length)h+=periodoHeadLF(periodo)+lista.map(card).join('');
+    });
+  }else if(!fer){
+    h+='<div class="empty">Nenhum atendimento neste dia.</div>';
+  }
+
+  const nrep=ACT().filter(p=>pend(p.id)>0).length;
+  if(nrep)h+=`<button class="tile" data-a="repl" style="margin-top:14px"><span><b>Reposições pendentes</b><span class="mut">${nrep} aluno(s)</span></span></button>`;
+
+  h+='<h2>Lista de espera</h2>'+(S.wl.length?S.wl.map(w=>{
+    const u=wa({phone:w.phone},mk('espera',{name:w.name,phone:w.phone,days:[],time:'',fee:'',due:0}));
+    return `<div class="card row"><div><div class="nm">${esc(w.name)}</div><div class="mut">${esc(w.pref||'')}</div></div>
+      <span>${u?`<a class="btn" target="_blank" rel="noopener" href="${u}">Avisar vaga</a> `:''}
+      <button class="btn del" data-a="wldel" data-id="${w.id}">Remover</button></span></div>`;
+  }).join(''):'<div class="empty">Ninguém na lista de espera.</div>');
+
+  h+=wlf?`<div class="card"><label>Nome</label><input id="wl-n">${phoneField('wl','','WhatsApp')}
+    <label>Dias e horários desejados</label><input id="wl-p" placeholder="Ex.: terça e quinta, 19h">
+    <div class="acts"><button class="btn pri" data-a="wlsave">Adicionar</button>
+    <button class="btn" data-a="wlf">Cancelar</button></div></div>`
+    :`<div class="acts"><button class="btn" data-a="wlf">+ Adicionar à lista de espera</button></div>`;
+
+  h+=expUI();
+  return h;
+};
 
 if(window.claude&&window.claude.use){ROLE='fisio';render();loadDb()}else fbBoot();
 </script>
