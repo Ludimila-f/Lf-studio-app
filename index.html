@@ -1550,7 +1550,7 @@ atenderView=function(){
   const itens=[];
   ACT().filter(p=>p.days.includes(dow)).forEach(p=>itens.push({
     t:p.time||'',dur:p.serv=='Fisioterapia'?50:45,nome:p.name,
-    sub:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio'
+    sub:p.serv=='Fisioterapia'?'Fisio — local a definir':'Pilates no studio'
   }));
   ocorrencias(TODAY).filter(o=>o.status!='cancelada').forEach(o=>itens.push({
     t:o.t||'',dur:durPadraoLF(o.x.mod),nome:o.p.name,
@@ -1575,8 +1575,8 @@ hoje=function(){
 
   if(!fer){
     const grupos={};
-    ACT0().filter(p=>!pausedOn(p,AD)&&(p.days||[]).includes(dow)).forEach(p=>{
-      const mod=p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio';
+    ACT0().filter(p=>!pausedOn(p,AD)&&(p.days||[]).includes(dow)&&!(S.planos||[]).some(x=>x.p==p.id&&x.status=='Ativo'&&((p.serv=='Fisioterapia'&&/^Fisio/.test(x.mod))||(p.serv!='Fisioterapia'&&x.mod=='Pilates no studio')))).forEach(p=>{
+      const mod=p.serv=='Fisioterapia'?'Fisio — local a definir':'Pilates no studio';
       const item={kind:'main',p,t:p.time||'',dur:durPadraoLF(mod),mod};
       individuais.push(item);
       if(mod=='Pilates no studio'){
@@ -1997,7 +1997,7 @@ function homeItensHoje(){
   const dow=new Date().getDay(),fer=S.fer.find(f=>f.d==TODAY),itens=[];
   if(!fer){
     ACT().filter(p=>(p.days||[]).includes(dow)).forEach(p=>itens.push({
-      t:p.time||'',nome:p.name,mod:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio',p
+      t:p.time||'',nome:p.name,mod:p.serv=='Fisioterapia'?'Fisio — local a definir':'Pilates no studio',p
     }));
     (S.exp||[]).filter(x=>x.d==TODAY&&x.st!='desistiu').forEach(x=>itens.push({
       t:x.t||'',nome:x.name,mod:'Aula experimental'
@@ -2015,7 +2015,7 @@ function homeEvos(){
   const dow=new Date().getDay(),out=[];
   ACT().filter(p=>(p.days||[]).includes(dow)&&st(p.id,TODAY)=='presente').forEach(p=>{
     if(!S.evo.some(x=>x.p==p.id&&x.done&&x.data.data==TODAY&&!x.plan))
-      out.push({p,t:p.time||'',mod:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio',acao:`<button class="btn pri" data-a="evfrom" data-id="${p.id}">Registrar evolução</button>`});
+      out.push({p,t:p.time||'',mod:p.serv=='Fisioterapia'?'Fisio — local a definir':'Pilates no studio',acao:`<button class="btn pri" data-a="evfrom" data-id="${p.id}">Registrar evolução</button>`});
   });
   ocorrencias(TODAY).filter(o=>o.status=='presente').forEach(o=>{
     if(!S.evo.some(x=>x.p==o.p.id&&x.done&&x.data.data==TODAY&&x.plan==o.x.id))
@@ -2440,7 +2440,7 @@ document.addEventListener('click',e=>{
 function servicosPaciente(p){
   fisioInit();const out=[];
   if(p.serv||+p.fee>0||(p.days||[]).length)out.push({
-    nome:p.serv=='Fisioterapia'?'Fisioterapia':'Pilates no studio',
+    nome:p.serv=='Fisioterapia'?'Fisio — local a definir':'Pilates no studio',
     detalhe:[p.freq,(p.days||[]).map(i=>DIAS[i]).join(', '),p.time].filter(Boolean).join(' · '),
     cobranca:'Mensalidade',valor:+p.fee>0?MOP(p):'',venc:p.due?'dia '+p.due:'',pag:p.pag||''});
   planosAtivos(p).forEach(x=>out.push({
@@ -2720,6 +2720,48 @@ document.addEventListener('input',e=>{
   const box=document.getElementById('vitais-alerta');
   if(box)box.innerHTML=vitaisAlertaHtml(a.data);
 });
+
+// ===== v25: local logo no início do cadastro =====
+const _cadFields25=cadFields;
+cadFields=function(p){
+  fisioInit();
+  const planos=(S.planos||[]).filter(x=>p&&x.p==p.id&&x.status=='Ativo');
+  const atual=planos.length?planos[0].mod:(p&&p.serv=='Pilates'?'Pilates no studio':'');
+  const op=(v,l)=>`<option value="${v}" ${atual==v?'selected':''}>${l}</option>`;
+  const topo=`<h2>Onde vai atender?</h2>
+  <label>Local do atendimento</label>
+  <select id="e-local" style="font-size:17px;font-weight:700">
+    ${op('','Selecione o local…')}
+    ${op('Pilates no studio','Pilates no studio')}
+    ${op('Fisio na clínica','Fisio na clínica')}
+    ${op('Fisio domiciliar','Fisio domiciliar')}
+  </select>
+  <p class="mut">Escolhendo aqui, o atendimento já entra na agenda, na ficha e no financeiro com o local certo.</p>`;
+  return topo+_cadFields25(p);
+};
+const _readCad25=readCad;
+readCad=function(p){
+  _readCad25(p);
+  const el=document.getElementById('e-local');
+  const local=el?el.value:'';
+  if(!local)return;
+  p.serv=local=='Pilates no studio'?'Pilates':'Fisioterapia';
+  fisioInit();
+  const familia=x=>local=='Pilates no studio'?x.mod=='Pilates no studio':/^Fisio/.test(x.mod);
+  const existentes=(S.planos||[]).filter(x=>x.p==p.id&&x.status=='Ativo'&&familia(x));
+  if(existentes.length==1){
+    const x=existentes[0];
+    x.mod=local;x.days=(p.days||[]).slice();x.time=p.time||x.time;
+    x.dur=local=='Pilates no studio'?45:50;
+    if(x.charge=='Mensalidade'){x.fee=p.fee;x.cur=p.cur||x.cur;x.due=p.due||x.due}
+    if(local=='Fisio domiciliar'&&!x.addr)x.addr=p.end||'';
+  }else if(!existentes.length){
+    S.planos.push({id:Date.now()+Math.floor(Math.random()*1000),p:p.id,mod:local,status:'Ativo',
+      days:(p.days||[]).slice(),time:p.time||'',dur:local=='Pilates no studio'?45:50,
+      travel:local=='Fisio domiciliar'?30:0,charge:'Mensalidade',fee:p.fee||'',cur:p.cur||'BRL',
+      due:p.due||0,pag:p.pag||'',addr:local=='Fisio domiciliar'?(p.end||''):'',local:'',obs:''});
+  }
+};
 
 if(window.claude&&window.claude.use){ROLE='fisio';render();loadDb()}else fbBoot();
 </script>
