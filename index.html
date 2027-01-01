@@ -234,7 +234,7 @@ const SEC=[
 {t:'Histórico de saúde',f:[{k:'pil',l:'Já praticou Pilates?',ty:'s',o:YN,sub:[{k:'pilT',l:'Por quanto tempo?',ty:'x'}]},{k:'ativ',l:'Pratica atividade física?',ty:'s',o:YN,sub:[{k:'ativQ',l:'Qual?',ty:'x'}]},{k:'dor',l:'Sente dores?',ty:'s',o:YN,sub:[{k:'dorL',l:'Local',ty:'x'},{k:'dorI',l:'Intensidade (no momento da avaliação)',ty:'sl'},{k:'dorT',l:'Há quanto tempo?',ty:'x'}]},{k:'cir',l:'Já realizou cirurgia?',ty:'s',o:YN,sub:[{k:'cirQ',l:'Qual?',ty:'x'}]},{k:'med',l:'Faz uso de medicamentos?',ty:'s',o:YN,sub:[{k:'medQ',l:'Quais?',ty:'x'}]},{k:'cond',l:'Possui condição de saúde ou diagnóstico médico?',ty:'s',o:['Sim','Não','Não sei informar'],sub:[{k:'condL',l:'Quais?',ty:'m',o:['Hipertensão','Diabetes','Hérnia de disco','Osteoporose','Artrose ou artrite','Escoliose','Problemas cardíacos','Problemas respiratórios','Outros']},{k:'condO',l:'Outros (descreva)',ty:'x'}]},{k:'les',l:'Já sofreu lesão ou acidente que deixou limitação?',ty:'s',o:YN,sub:[{k:'lesQ',l:'Descreva',ty:'a'}]},{k:'ges',l:'Está gestante?',ty:'s',o:YN,w:D=>D.sexo=='Feminino',sub:[{k:'gesS',l:'Quantas semanas?',ty:'x'}]},{k:'queixa',l:'Queixa principal',ty:'m',o:['Dor','Rigidez ou limitação de movimento','Fraqueza muscular','Alteração postural','Equilíbrio ou coordenação','Condicionamento físico','Bem-estar e prevenção','Outros']},{k:'queixaD',l:'Descreva a queixa (se necessário)',ty:'a'},{k:'habitos',l:'Hábitos de vida',ty:'m',o:['Trabalha sentado(a) por longos períodos','Trabalho em pé ou com esforço físico','Sono irregular ou ruim','Tabagismo','Etilismo','Sedentário(a)','Rotina ativa','Sem alterações relevantes','Outros']},{k:'habD',l:'Descreva (se necessário)',ty:'a'},{k:'antFam',l:'Antecedentes familiares relevantes?',ty:'s',o:['Sim','Não','Não sei informar'],sub:[{k:'antFamL',l:'Quais?',ty:'m',o:['Hipertensão','Diabetes','Osteoporose','Doenças cardíacas','Câncer','Doenças neurológicas','Outros']},{k:'antFamD',l:'Descreva (se necessário)',ty:'a'}]},{k:'tratAnt',l:'Já realizou tratamentos anteriores para esta queixa?',ty:'s',o:YN,sub:[{k:'tratAntL',l:'Quais?',ty:'m',o:['Fisioterapia','Pilates','RPG','Musculação ou academia','Acupuntura','Medicamentos para dor','Outros']},{k:'tratAntD',l:'Descreva o resultado (se necessário)',ty:'a'}]},{k:'exames',l:'Exames complementares',ty:'s',o:['Não apresentou','Apresentou','Solicitados pela fisioterapeuta','Apresentou e foram solicitados novos'],on:['Apresentou','Solicitados pela fisioterapeuta','Apresentou e foram solicitados novos'],sub:[{k:'examesL',l:'Quais?',ty:'m',o:['Raio-X','Ressonância magnética','Tomografia','Ultrassom','Exames laboratoriais','Laudo ou encaminhamento médico','Outros']},{k:'examesD',l:'Data e resultado/resumo (descreva)',ty:'a'}]}]},
 {t:'Objetivos com o Pilates',f:[{k:'obj',l:'Selecione os objetivos',ty:'m',o:['Alívio de dores','Fortalecimento muscular','Melhora da postura','Flexibilidade e mobilidade','Equilíbrio e coordenação','Condicionamento físico','Reabilitação','Bem-estar e promoção da saúde']}]},
 {t:'Avaliação física',pt:1,f:[{k:'postura',l:'Postura',ty:'s',o:AP,on:'Alterada',sub:[{k:'postD',l:'Descreva',ty:'a'}]},{k:'mobD',l:'Mobilidade · Direita',ty:'s',o:AP,on:'Alterada',sub:[{k:'mobDd',l:'Descreva (direita)',ty:'a'}]},{k:'mobE',l:'Mobilidade · Esquerda',ty:'s',o:AP,on:'Alterada',sub:[{k:'mobEd',l:'Descreva (esquerda)',ty:'a'}]},{k:'forD',l:'Força muscular · Direita',ty:'s',o:AP,on:'Alterada',sub:[{k:'forDd',l:'Descreva (direita)',ty:'a'}]},{k:'forE',l:'Força muscular · Esquerda',ty:'s',o:AP,on:'Alterada',sub:[{k:'forEd',l:'Descreva (esquerda)',ty:'a'}]},{k:'fleD',l:'Flexibilidade · Direita',ty:'s',o:AP,on:'Alterada',sub:[{k:'fleDd',l:'Descreva (direita)',ty:'a'}]},{k:'fleE',l:'Flexibilidade · Esquerda',ty:'s',o:AP,on:'Alterada',sub:[{k:'fleEd',l:'Descreva (esquerda)',ty:'a'}]},{k:'eq',l:'Equilíbrio',ty:'s',o:['Preservado','Alterado']},{k:'mar',l:'Marcha',ty:'s',o:AP},{k:'obs',l:'Observações da avaliação (se houver alteração)',ty:'a'}]},
-{t:'Planejamento fisioterapêutico',pt:1,f:[{k:'diagL',l:'Diagnóstico cinético-funcional',ty:'m',o:['Dor lombar','Dor cervical','Dor no ombro','Dor no joelho','Dor no quadril','Alteração postural','Escoliose','Hérnia de disco','Fraqueza muscular','Rigidez ou limitação de mobilidade','Déficit de equilíbrio ou coordenação','Pós-operatório','Gestante — acompanhamento','Condicionamento e manutenção','Sem alteração funcional relevante','Outros']},{k:'diag',l:'Detalhe do diagnóstico (se necessário)',ty:'a'},{k:'objTL',l:'Objetivos terapêuticos',ty:'m',o:['Reduzir a dor','Melhorar a mobilidade','Fortalecer a musculatura','Melhorar a postura','Melhorar equilíbrio e coordenação','Melhorar a flexibilidade','Reabilitar a função','Condicionamento físico','Prevenção e manutenção','Outros']},{k:'objT',l:'Detalhe dos objetivos (se necessário)',ty:'a'},{k:'condL',l:'Conduta inicial',ty:'m',o:['Pilates nos aparelhos','Pilates solo','Fortalecimento progressivo','Mobilidade e alongamento','Equilíbrio e coordenação','Exercícios respiratórios','Educação postural','Orientações domiciliares','Progressão gradual de carga','Outros']},{k:'cond0',l:'Detalhe da conduta (se necessário)',ty:'a'},{k:'freq',l:'Frequência semanal',ty:'s',o:['1x na semana','2x na semana','3x na semana']},{k:'dias',l:'Dias programados',ty:'m',o:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']},{k:'prog',l:'Prognóstico fisioterapêutico',ty:'s',o:['Favorável','Favorável com ressalvas','Reservado','A definir após reavaliação'],on:['Favorável','Favorável com ressalvas','Reservado'],sub:[{k:'progPrazo',l:'Prazo estimado para evolução',ty:'s',o:['30 dias','60 dias','90 dias','Contínuo, sem prazo fechado']}]},{k:'progD',l:'Descreva a estimativa de evolução (se necessário)',ty:'a'},{k:'reav',l:'Reavaliação programada',ty:'s',o:['30 dias','60 dias','90 dias','Sem prazo definido']},{k:'qtd',l:'Quantitativo provável de atendimentos até a reavaliação',ty:'s',o:['Até 8 atendimentos','9 a 16 atendimentos','17 a 24 atendimentos','25 a 36 atendimentos','Mais de 36 atendimentos','Contínuo, sem quantitativo fechado']}]},
+{t:'Planejamento fisioterapêutico',pt:1,f:[{k:'diagL',l:'Diagnóstico cinético-funcional',ty:'m',o:['Dor lombar','Dor cervical','Dor no ombro','Dor no joelho','Dor no quadril','Alteração postural','Escoliose','Hérnia de disco','Fraqueza muscular','Rigidez ou limitação de mobilidade','Déficit de equilíbrio ou coordenação','Pós-operatório','Gestante — acompanhamento','Condicionamento e manutenção','Sem alteração funcional relevante','Outros']},{k:'diag',l:'Detalhe do diagnóstico (se necessário)',ty:'a'},{k:'objTL',l:'Objetivos terapêuticos',ty:'m',o:['Reduzir a dor','Melhorar a mobilidade','Fortalecer a musculatura','Melhorar a postura','Melhorar equilíbrio e coordenação','Melhorar a flexibilidade','Reabilitar a função','Condicionamento físico','Prevenção e manutenção','Outros']},{k:'objT',l:'Detalhe dos objetivos (se necessário)',ty:'a'},{k:'condL',l:'Conduta inicial',ty:'m',o:['Pilates nos aparelhos','Pilates solo','Fortalecimento progressivo','Mobilidade e alongamento','Equilíbrio e coordenação','Exercícios respiratórios','Educação postural','Orientações domiciliares','Progressão gradual de carga','Outros']},{k:'cond0',l:'Detalhe da conduta (se necessário)',ty:'a'},{k:'freq',l:'Frequência semanal',ty:'s',o:['1x na semana','2x na semana','3x na semana']},{k:'dias',l:'Dias programados',ty:'m',o:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']},{k:'prog',l:'Prognóstico fisioterapêutico',ty:'s',o:['Favorável','Favorável com ressalvas','Reservado','A definir após reavaliação'],on:['Favorável','Favorável com ressalvas','Reservado'],sub:[{k:'progPrazo',l:'Prazo estimado para evolução',ty:'s',o:['30 dias','60 dias','90 dias','Contínuo, sem prazo fechado']}]},{k:'progD',l:'Descreva a estimativa de evolução (se necessário)',ty:'a'},{k:'qtd',l:'Quantitativo provável de atendimentos até a reavaliação',ty:'s',o:['Até 8 atendimentos','9 a 16 atendimentos','17 a 24 atendimentos','25 a 36 atendimentos','Mais de 36 atendimentos','Contínuo, sem quantitativo fechado']}]},
 {t:'Identificação profissional',f:[{k:'P.nome',l:'Nome completo do fisioterapeuta',ty:'x'},{k:'P.crefito',l:'Número de inscrição no CREFITO, com a regional (ex.: CREFITO-13 nº 000000-F)'},{ty:'sigpad'},{ty:'ass'}]}];
 function sig(){const P=S.prof,c=P.crefito||'';return `<div class="card" style="margin-top:14px">${P.sig?`<img src="${P.sig}" alt="Assinatura" style="max-width:100%;height:70px;display:block">`:''}<b>${esc(P.nome||'Nome completo do fisioterapeuta')}</b><br>Fisioterapeuta<br>${/^crefito/i.test(c)?esc(c):'CREFITO '+esc(c||'(número de inscrição)')}<br><span class="mut">${fmt(TODAY)}</span></div>`}
 function sigpad(){return `<label>Assinatura desenhada</label>`+(S.prof.sig?`<div class="card"><img src="${S.prof.sig}" alt="Assinatura" style="max-width:100%;height:80px"></div><div class="acts"><button type="button" class="btn" data-a="sigclear">Refazer assinatura</button></div>`:`<canvas id="sigc" width="600" height="200" class="sigc"></canvas><div class="acts"><button type="button" class="btn" data-a="sigwipe">Limpar</button><button type="button" class="btn pri" data-a="sigsave">Salvar assinatura</button></div>`)}
@@ -1295,7 +1295,6 @@ function secFisio(a){
      ...ff('condutaF','Conduta inicial',['Terapia manual','Cinesioterapia','Fortalecimento progressivo','Treino de marcha','Treino de transferências','Equilíbrio e coordenação','Eletrotermofototerapia','Exercícios domiciliares orientados','Educação e orientações','Outro']),
      ...fs('freqF','Frequência semanal',['1x na semana','2x na semana','3x na semana','Conforme evolução']),
      ...fs('progF','Prognóstico fisioterapêutico',['Favorável','Favorável com ressalvas','Reservado','A definir após reavaliação']),
-     ...fs('reavF','Reavaliação programada',['30 dias','60 dias','90 dias','Ao fim do pacote','Sem prazo definido']),
      ...fs('qtdF','Quantitativo provável de atendimentos',['Até 10 atendimentos','11 a 20 atendimentos','21 a 30 atendimentos','Mais de 30 atendimentos','Contínuo, sem quantitativo fechado'])]},
    SEC[5]];
 }
@@ -2333,7 +2332,6 @@ secFisio=function(a){
      ...ff('condutaF','Conduta inicial',['Terapia manual','Cinesioterapia','Fortalecimento progressivo','Treino de marcha','Treino de transferências','Equilíbrio e coordenação','Eletrotermofototerapia','Exercícios domiciliares orientados','Educação e orientações','Outro']),
      ...fs('freqF','Frequência semanal',['1x na semana','2x na semana','3x na semana','Conforme evolução']),
      ...fs('progF','Prognóstico fisioterapêutico',['Favorável','Favorável com ressalvas','Reservado','A definir após reavaliação']),
-     ...fs('reavF','Reavaliação programada',['30 dias','60 dias','90 dias','Ao fim do pacote','Sem prazo definido']),
      ...fs('qtdF','Quantitativo provável de atendimentos',['Até 10 atendimentos','11 a 20 atendimentos','21 a 30 atendimentos','Mais de 30 atendimentos','Contínuo, sem quantitativo fechado'])]},
    SEC[5]];
 };
@@ -2761,6 +2759,240 @@ readCad=function(p){
       travel:local=='Fisio domiciliar'?30:0,charge:'Mensalidade',fee:p.fee||'',cur:p.cur||'BRL',
       due:p.due||0,pag:p.pag||'',addr:local=='Fisio domiciliar'?(p.end||''):'',local:'',obs:''});
   }
+};
+
+
+// ===== v26: salvamento que nao perde atendimento/ficha =====
+// Outro aparelho/aba com versao antiga podia gravar o estado inteiro por cima
+// e apagar planos/fichas recem-criados. Agora: copia local pendente a cada
+// salvamento, mescla por id ao receber/gravar e erro visivel com o motivo.
+var lfDirtyAt=0;
+var LF_UNION=['planos','sessoes','cobrancas','avl','evo','av','ev'];
+function lfUnion(local,remote){
+  const seen=new Map();
+  (remote||[]).forEach(x=>{if(x&&x.id!=null)seen.set(String(x.id),x)});
+  (local||[]).forEach(x=>{if(x&&x.id!=null)seen.set(String(x.id),x)});
+  const semId=(local||[]).filter(x=>!x||x.id==null);
+  return [...seen.values(),...semId];
+}
+function lfMergePart(nm,o){
+  if(!o)return;
+  Object.keys(o).forEach(k=>{
+    if(LF_UNION.includes(k)&&Array.isArray(o[k])&&Array.isArray(S[k]))S[k]=lfUnion(S[k],o[k]);
+    else if(!(lfDirtyAt&&Date.now()-lfDirtyAt<30000&&S[k]!==undefined&&!Array.isArray(o[k])))S[k]=o[k];
+  });
+  if(ROLE=='sec')CLI_KEYS.forEach(k=>{S[k]=k=='fisioCli'?{escalas:[],altas:[],info:{}}:[]});
+  fixS();
+}
+function lfPendingSave(){
+  try{localStorage.setItem('lfPending',JSON.stringify({ts:Date.now(),role:ROLE,
+    adm:partObj('adm'),cli:ROLE=='fisio'?partObj('cli'):null}))}catch(e){}
+}
+function lfPendingClear(){try{localStorage.removeItem('lfPending')}catch(e){}}
+function fbPush(){if(!FD||!ROLE)return;lfDirtyAt=Date.now();lfPendingSave();
+  clearTimeout(tmrF);tmrF=setTimeout(()=>{tmrF=null;doPush()},500)}
+async function doPush(){if(!FD||!ROLE)return;if(busyF){againF=true;return}
+  busyF=true;setSync('Salvando…');let ok=true,err=null;
+  try{for(const nm of (ROLE=='fisio'?['adm','cli']:['adm'])){
+    // se outro aparelho gravou depois da nossa leitura, mescla antes de gravar
+    try{const m=await FD.collection(nm).doc('meta').get();
+      if(m.exists&&(m.data().ts||0)>(LT[nm]||0)){const o=await readPart(nm);lfMergePart(nm,o)}
+    }catch(e){}
+    const str=JSON.stringify(partObj(nm)),ch=[];let i=0;
+    while(i<str.length){let e=Math.min(i+80000,str.length);
+      if(e<str.length){const c=str.charCodeAt(e-1);if(c>=55296&&c<=56319)e--}
+      ch.push(str.slice(i,e));i=e}
+    const col=FD.collection(nm),old=LC[nm]||[];let ch2=false;
+    for(let k=0;k<ch.length;k++)if(old[k]!==ch[k]){await col.doc('c'+k).set({s:ch[k]});ch2=true}
+    for(let j=ch.length;j<(LN[nm]||0);j++){await col.doc('c'+j).delete();ch2=true}
+    if(ch2||!LT[nm]){const ts=Date.now();await col.doc('meta').set({n:ch.length,ts,by:ROLE});LT[nm]=ts}
+    LC[nm]=ch;LN[nm]=ch.length}}
+  catch(e){ok=false;err=e}
+  busyF=false;
+  if(ok){lfDirtyAt=0;lfPendingClear();setSync('Salvo',false,true)}
+  else setSync(navigator.onLine?('Erro ao salvar'+(err&&err.code?' ('+err.code+')':'')+': toque para tentar de novo')
+    :'Offline: guardado neste aparelho, sincroniza ao voltar a internet',true);
+  if(againF){againF=false;fbPush()}}
+async function applyRemote(nm){
+  const ae=document.activeElement;
+  if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)){setTimeout(()=>applyRemote(nm),4000);return}
+  if(tmrF||busyF)return; // salvamento local em andamento: nao sobrescrever
+  try{const o=await readPart(nm);if(o){lfMergePart(nm,o);render();setSync('Atualizado',false,true)}}catch(e){}}
+var lfStartSyncOrig=startSync;
+startSync=function(){
+  // recupera preenchimento que nao chegou a gravar neste aparelho
+  try{const raw=localStorage.getItem('lfPending');
+    if(raw){const pd=JSON.parse(raw);
+      if(pd&&pd.role==ROLE&&pd.ts>Math.max(LT.adm||0,LT.cli||0)){
+        if(pd.adm)lfMergePart('adm',pd.adm);
+        if(pd.cli&&ROLE=='fisio')lfMergePart('cli',pd.cli);
+        render();fbPush();
+      } else lfPendingClear();
+    }}catch(e){}
+  lfStartSyncOrig();
+};
+document.addEventListener('click',e=>{
+  const el=document.getElementById('sync');
+  if(el&&e.target===el&&/Erro ao salvar/.test(el.textContent))fbPush();
+});
+window.addEventListener('online',()=>{if(lfDirtyAt)fbPush()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState=='hidden'&&lfDirtyAt){clearTimeout(tmrF);tmrF=null;doPush()}
+});
+
+
+// ===== v27: endereco do atendimento no proprio cadastro =====
+const _cadFields27=cadFields;
+cadFields=function(p){
+  let h=_cadFields27(p);
+  fisioInit();
+  const planos=(S.planos||[]).filter(x=>p&&x.p==p.id&&x.status=='Ativo');
+  const x=planos.find(y=>/^Fisio/.test(y.mod))||{};
+  const extra=`<div id="e-dom" style="display:none">
+    <label>Endereço do atendimento</label>
+    <input id="e-addr" value="${esc(x.addr||(p&&p.end)||'')}" placeholder="Rua, número, bairro, cidade">
+    <label>Ponto de referência</label>
+    <input id="e-ref" value="${esc(x.ref||'')}" placeholder="Ex.: portão azul, perto da praça">
+    <label>Responsável / cuidador no local</label>
+    <input id="e-resp" value="${esc(x.resp||'')}" placeholder="Nome de quem acompanha (se houver)">
+  </div>
+  <div id="e-cli" style="display:none">
+    <label>Local / sala na clínica</label>
+    <input id="e-sala" value="${esc(x.local||'')}" placeholder="Ex.: Clínica, sala 2">
+  </div>`;
+  h=h.replace('<p class="mut">Escolhendo aqui',extra+'<p class="mut">Escolhendo aqui');
+  setTimeout(lfLocalExtra,0);
+  return h;
+};
+function lfLocalExtra(){
+  const sel=document.getElementById('e-local');if(!sel)return;
+  const dom=document.getElementById('e-dom'),cli=document.getElementById('e-cli');
+  if(dom)dom.style.display=sel.value=='Fisio domiciliar'?'block':'none';
+  if(cli)cli.style.display=sel.value=='Fisio na clínica'?'block':'none';
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='e-local')lfLocalExtra()});
+const _readCad27=readCad;
+readCad=function(p){
+  _readCad27(p);
+  const sel=document.getElementById('e-local');if(!sel||!sel.value)return;
+  fisioInit();
+  const familia=x=>sel.value=='Pilates no studio'?x.mod=='Pilates no studio':/^Fisio/.test(x.mod);
+  const x=(S.planos||[]).find(y=>y.p==p.id&&y.status=='Ativo'&&familia(y));
+  if(!x)return;
+  const g=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+  if(sel.value=='Fisio domiciliar'){x.addr=g('e-addr')||p.end||'';x.ref=g('e-ref');x.resp=g('e-resp')}
+  if(sel.value=='Fisio na clínica')x.local=g('e-sala');
+};
+
+
+// ===== v28: cadastro sem duplicar =====
+// Um endereco so (o do cadastro), sem campo Servico repetindo o local do topo.
+const _cadFields28=cadFields;
+cadFields=function(p){
+  let h=_cadFields28(p);
+  // servico deriva do local escolhido no topo: campo some da tela
+  h=h.replace(/<label>Serviço<\/label><select id="e-serv"[^>]*>.*?<\/select>/,
+    '<input type="hidden" id="e-serv" value="'+esc((p&&p.serv)||'')+'">');
+  // endereco do atendimento domiciliar = endereco do cadastro, sem repetir
+  h=h.replace(/<label>Endereço do atendimento<\/label>\s*<input id="e-addr"[^>]*>/,
+    '<p class="mut">O atendimento é no endereço do cadastro, logo abaixo em Dados pessoais. Se for outro endereço, é só trocar lá.</p>');
+  return h;
+};
+const _readCad28=readCad;
+readCad=function(p){
+  _readCad28(p);
+  const sel=document.getElementById('e-local');
+  if(sel&&sel.value=='Fisio domiciliar'){
+    fisioInit();
+    const x=(S.planos||[]).find(y=>y.p==p.id&&y.status=='Ativo'&&/^Fisio/.test(y.mod));
+    if(x)x.addr=p.end||x.addr||'';
+  }
+};
+
+
+// ===== v29: sem tipo de atendimento =====
+const _cadFields29=cadFields;
+cadFields=function(p){
+  let h=_cadFields29(p);
+  h=h.replace(/<label>Tipo de atendimento<\/label><select id="e-tipo"[^>]*>.*?<\/select>/,
+    '<input type="hidden" id="e-tipo" value="'+esc((p&&p.tipo)||'')+'">');
+  return h;
+};
+
+
+// ===== v30: nada perguntado duas vezes =====
+// Frequencia sai dos dias marcados; tipo de plano duplica a cobranca.
+const _cadFields30=cadFields;
+cadFields=function(p){
+  let h=_cadFields30(p);
+  const freq=(p&&p.days&&p.days.length)?Math.min(3,p.days.length)+'x na semana':((p&&p.freq)||'1x na semana');
+  h=h.replace(/<label>Frequência<\/label><select id="e-freq"[^>]*>.*?<\/select>/,
+    '<input type="hidden" id="e-freq" value="'+esc(freq)+'">');
+  h=h.replace(/<label>Tipo de plano<\/label><select id="e-plano"[^>]*>.*?<\/select>/,
+    '<input type="hidden" id="e-plano" value="'+esc((p&&p.plano)||'Mensal')+'">');
+  return h;
+};
+document.addEventListener('change',e=>{
+  if(e.target&&e.target.classList&&e.target.classList.contains('e-day')){
+    const n=document.querySelectorAll('.e-day:checked').length;
+    const f=document.getElementById('e-freq');
+    if(f&&n)f.value=Math.min(3,n)+'x na semana';
+    if(typeof priceSync=='function')priceSync(false);
+  }
+});
+const _readCad30=readCad;
+readCad=function(p){
+  _readCad30(p);
+  if(p.days&&p.days.length)p.freq=Math.min(3,p.days.length)+'x na semana';
+};
+
+
+// ===== v31: regra no app inteiro =====
+// Nada perguntado duas vezes: atendimento novo nasce preenchido do cadastro,
+// duracao (que ja sai da modalidade) some da tela, objetivo vem do cadastro.
+const _planFormHtml31=planFormHtml;
+planFormHtml=function(p){
+  let h=_planFormHtml31(p);
+  // duracao deriva da modalidade (Pilates 45, Fisio 50): nao perguntar
+  h=h.replace(/<label>Duração \(min\)<\/label><input id="fp-dur"[^>]*>/,
+    '<input type="hidden" id="fp-dur" value="50">');
+  if(planForm=='new'&&p){
+    const setV=(id,v)=>{if(v==null||v==='')return;
+      h=h.replace(new RegExp('(<input id="'+id+'"[^>]*value=")[^"]*(")'),'$1'+esc(v)+'$2')};
+    (p.days||[]).forEach(d=>{
+      h=h.replace(new RegExp('(<input type="checkbox" class="fp-day" value="'+d+'")'),'$1 checked')});
+    setV('fp-time',p.time);setV('fp-fee',p.fee);setV('fp-due',p.due);
+    setV('fp-d1',p.d1);setV('fp-addr',p.end);
+    if(p.pag)h=h.replace(new RegExp('(<option value="'+p.pag+'")'),'$1 selected');
+    if(p.obj)h=h.replace(/(<textarea id="fp-obj"[^>]*>)(<\/textarea>)/,'$1'+esc(p.obj)+'$2');
+  }
+  return h;
+};
+const _sessFormHtml31=sessFormHtml;
+sessFormHtml=function(p,x){
+  let h=_sessFormHtml31(p,x);
+  h=h.replace(/<label>Duração \(min\)<\/label><input id="fs-dur"[^>]*>/,
+    '<input type="hidden" id="fs-dur" value="'+(x&&x.mod=='Pilates no studio'?45:50)+'">');
+  return h;
+};
+
+
+// ===== v32: reavaliacao unica =====
+// Regra unica, sem perguntar: reavaliar em 90 dias ou ao fim do pacote,
+// o que vier primeiro. Sai o campo do cadastro; a ficha nao pergunta de novo.
+const _cadFields32=cadFields;
+cadFields=function(p){
+  let h=_cadFields32(p);
+  h=h.replace(/<label>Intervalo de reavaliação<\/label><select id="e-reav"[^>]*>.*?<\/select>/,
+    '<input type="hidden" id="e-reav" value="90 dias">');
+  return h;
+};
+reavDue=function(p){
+  const l=reavLast(p);
+  if(l&&(Date.now()-new Date(l+'T12:00:00').getTime())/864e5>=90)return true;
+  fisioInit();
+  return (S.planos||[]).some(x=>x.p==p.id&&x.status=='Ativo'&&
+    x.charge=='Pacote de sessões'&&+x.pkgTotal>0&&pkgLeft(x)<=1);
 };
 
 if(window.claude&&window.claude.use){ROLE='fisio';render();loadDb()}else fbBoot();
